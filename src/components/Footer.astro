@@ -1,0 +1,73 @@
+---
+import { links, site } from '../data/site';
+
+interface Props {
+  home?: boolean;
+}
+const { home = false } = Astro.props;
+---
+
+<footer class="footer container">
+  <a class="brand" href={home ? '#top' : '/'} aria-label={`${site.wordmark}, home`}>
+    <span class="mark" aria-hidden="true">a.</span>
+    <span class="wordmark">{site.wordmark}</span>
+  </a>
+  <p>{site.copyright}</p>
+  <ul class="links">
+    <li><a href={links.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+    <li><a href={links.mailto}>Email</a></li>
+    <li><a href={links.resume} target="_blank" rel="noopener">Résumé</a></li>
+    <li><a class="top" href="#top" data-back-to-top>Back to top</a></li>
+  </ul>
+</footer>
+
+<style>
+  .footer {
+    padding-top: 32px;
+    padding-bottom: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--target);
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--orange);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1;
+  }
+  .wordmark { font-size: 15px; font-weight: 500; }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    color: var(--muted);
+    transition: color var(--dur-feedback) ease;
+  }
+  .links a:hover { color: var(--accent-text); }
+  .links a.top { text-decoration: none; color: var(--ink); }
+  .links a.top:hover { color: var(--accent-text); }
+</style>

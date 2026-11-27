@@ -1,5 +1,13 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 
-// https://astro.build/config
-export default defineConfig({});
+// `site` is the production URL. Update it if the Vercel project name or domain changes.
+export default defineConfig({
+  site: 'https://abhishekpk.vercel.app',
+  output: 'static',
+  trailingSlash: 'ignore',
+  prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
+  integrations: [sitemap()],
+  build: { inlineStylesheets: 'auto' },
+});
