@@ -1,0 +1,145 @@
+---
+import { steps } from '../data/steps';
+import { method } from '../data/site';
+const active = steps[0];
+---
+
+<section id="method" class="panel" aria-labelledby="method-title" data-method>
+  <div class="head">
+    <div class="head-text">
+      <p class="label" data-reveal="type">{method.label}</p>
+      <h2 id="method-title" class="h2" tabindex="-1" data-reveal="lines">
+        {method.title[0]}<br />{method.title[1]}
+      </h2>
+    </div>
+    <p class="lead" data-reveal="up">{method.lead}</p>
+  </div>
+
+  <div class="body">
+    <div class="list-wrap">
+      <span class="bar" aria-hidden="true" data-method-bar></span>
+      <ol class="list" aria-label="Method steps" data-method-list>
+        {
+          steps.map((s, i) => (
+            <li>
+              <button
+                type="button"
+                class="step"
+                aria-pressed={i === 0 ? 'true' : 'false'}
+                aria-controls="method-detail"
+                data-step={i}
+              >
+                <span class="step-num">{s.num}</span>
+                <span class="step-title">{s.title}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div id="method-detail" class="detail" aria-live="polite" data-method-detail>
+      <p class="big" aria-hidden="true"><span data-method-num>{active.num}</span></p>
+      <h3 class="detail-title" data-method-title>{active.title}</h3>
+      <p class="detail-body" data-method-body>{active.body}</p>
+      <ul class="tags" data-method-chips>
+        {active.chips.map((c) => <li class="tag">{c}</li>)}
+      </ul>
+    </div>
+  </div>
+
+  <script type="application/json" data-method-data set:html={JSON.stringify(steps)} />
+</section>
+
+<style>
+  .panel {
+    background: var(--surface);
+    border-radius: var(--radius-panel);
+    padding: clamp(32px, 5vw, 72px);
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    margin-top: 24px;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .head-text { display: flex; flex-direction: column; gap: 16px; }
+  .lead { font-size: 15px; color: var(--muted); max-width: 340px; }
+
+  .body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px;
+  }
+  .list-wrap {
+    position: relative;
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+  .list { border-top: 1px solid var(--line); }
+  .list li { border-bottom: 1px solid var(--line); }
+  .bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2px;
+    height: 60px;
+    background: var(--orange);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .step {
+    width: 100%;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 10px 0;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    color: var(--muted);
+  }
+  .step-num {
+    font-family: var(--font-data);
+    font-size: 11px;
+    width: 22px;
+    flex: none;
+    color: var(--muted);
+  }
+  .step-title {
+    font-size: 26px;
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    line-height: 1.6;
+  }
+  .step[aria-pressed='true'] { color: var(--ink); }
+  .step[aria-pressed='true'] .step-num { color: var(--accent-text); }
+  .step[aria-pressed='true'] .step-title { font-weight: 550; }
+  .step:hover { color: var(--ink); }
+
+  .detail {
+    flex: 1 1 360px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    justify-content: center;
+  }
+  .big {
+    font-size: clamp(96px, 12vw, 160px);
+    font-weight: 300;
+    line-height: 0.9;
+    letter-spacing: -0.08em;
+    color: var(--orange);
+    overflow: hidden;
+  }
+  .big span { display: inline-block; }
+  .detail-title { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
+  .detail-body { font-size: 16px; color: var(--muted); max-width: 440px; }
+</style>

@@ -1,0 +1,74 @@
+---
+/** Layered hero illustration: dashed wireframe plate, tinted middle plate, solid orange product. */
+---
+
+<svg
+  class="hero-art"
+  viewBox="0 0 520 520"
+  role="img"
+  aria-label="Three stacked layers rising from a dashed wireframe to a solid orange product"
+  data-hero-svg
+>
+  <circle cx="260" cy="260" r="232" fill="none" stroke="#c9c8bf" stroke-width="1"></circle>
+  <g class="orbit-spin" data-orbit-ellipse>
+    <ellipse
+      cx="260"
+      cy="260"
+      rx="232"
+      ry="92"
+      fill="none"
+      stroke="#d7d7cd"
+      stroke-width="1"
+      stroke-dasharray="3 6"
+      transform="rotate(-18 260 260)"
+    ></ellipse>
+  </g>
+
+  <g data-plate="wire" fill="none" stroke="var(--orange)" stroke-width="1.4" stroke-dasharray="5 5">
+    <path d="M260 268 L410 354 L260 440 L110 354 Z"></path>
+    <path d="M110 354 L110 372 L260 458 L410 372 L410 354"></path>
+    <path d="M260 440 L260 458"></path>
+  </g>
+
+  <g data-plate="middle" stroke="var(--orange)" stroke-width="1" stroke-linejoin="round">
+    <path d="M110 284 L260 370 L260 388 L110 302 Z" fill="#f2b9a3"></path>
+    <path d="M410 284 L260 370 L260 388 L410 302 Z" fill="#eea488"></path>
+    <path d="M260 198 L410 284 L260 370 L110 284 Z" fill="#f8d6c8"></path>
+    <path d="M200 250 L290 302 L260 319 L170 267 Z" fill="none" stroke-dasharray="3 3"></path>
+  </g>
+
+  <g data-plate="top">
+    <g stroke="#20211e" stroke-width="1.2" stroke-linejoin="round">
+      <path d="M110 214 L260 300 L260 320 L110 234 Z" fill="#c8431f"></path>
+      <path d="M410 214 L260 300 L260 320 L410 234 Z" fill="#a9381a"></path>
+      <path d="M260 128 L410 214 L260 300 L110 214 Z" fill="var(--orange)"></path>
+    </g>
+    <g fill="#f47a57" stroke="#20211e" stroke-width="0.8">
+      <path data-tile d="M228 160 L330 218 L298 236 L196 178 Z"></path>
+      <path data-tile d="M174 196 L222 223 L200 236 L152 209 Z"></path>
+      <path data-tile d="M236 230 L284 257 L262 270 L214 243 Z"></path>
+    </g>
+  </g>
+
+  <g class="orbit-travel" data-orbit-dot>
+    <circle cx="424" cy="96" r="8" fill="var(--orange)"></circle>
+  </g>
+  <circle cx="76" cy="388" r="4" fill="#20211e"></circle>
+</svg>
+
+<style>
+  .hero-art {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  .orbit-spin {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .orbit-travel {
+    transform-box: view-box;
+    transform-origin: 260px 260px;
+  }
+</style>

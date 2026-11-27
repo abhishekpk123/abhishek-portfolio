@@ -1,0 +1,80 @@
+---
+import Method from './Method.astro';
+import { metrics, outcomes } from '../data/site';
+---
+
+<section class="section" aria-labelledby="outcomes-title">
+  <div class="container stack">
+    <p class="label" data-reveal="type">{outcomes.label}</p>
+    <div class="intro">
+      <h2 id="outcomes-title" class="h2" data-reveal="lines">
+        {outcomes.title[0]}<br />{outcomes.title[1]}
+      </h2>
+      <p class="lead" data-reveal="up">{outcomes.lead}</p>
+    </div>
+
+    <ul class="tiles" data-reveal-stagger>
+      {
+        metrics.map((m) => (
+          <li class="tile" data-reveal="up">
+            <span class="rule" aria-hidden="true" data-reveal="rule" />
+            <p class="num">
+              <span class="visually-hidden">{`${m.value}${m.suffix}`}</span>
+              <span aria-hidden="true">
+                <span data-count={m.value}>{m.value}</span>
+                {m.suffix && <span class="suffix">{m.suffix}</span>}
+              </span>
+            </p>
+            <p class="cap">{m.label}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <!-- The Method panel sits inside the Outcomes section, as in the reference. -->
+    <Method />
+  </div>
+</section>
+
+<style>
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+  .intro { display: flex; flex-direction: column; gap: 20px; }
+  .lead { font-size: 17px; color: var(--muted); max-width: 520px; }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 40px;
+  }
+  @media (min-width: 600px) {
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .tile {
+    position: relative;
+    padding: 28px 0 40px;
+  }
+  .rule {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--line);
+    transform-origin: left center;
+  }
+  .num {
+    font-size: var(--text-metric);
+    font-weight: 400;
+    letter-spacing: -0.05em;
+    line-height: 1;
+  }
+  .suffix { font-size: 28px; }
+  .cap { font-size: var(--text-ui); color: var(--muted); margin-top: 12px; }
+</style>

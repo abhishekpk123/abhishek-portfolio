@@ -1,0 +1,132 @@
+---
+import { skillGroups, tools } from '../data/stack';
+import { stackIntro } from '../data/site';
+---
+
+<section id="stack" class="section" aria-labelledby="stack-title">
+  <div class="container stack">
+    <div class="head-row">
+      <div class="head-copy" style="max-width: 600px">
+        <h2 id="stack-title" class="h2" tabindex="-1" data-reveal="lines">
+          {stackIntro.title[0]}<br />{stackIntro.title[1]}
+        </h2>
+        <p data-reveal="up">{stackIntro.lead}</p>
+      </div>
+      <svg width="120" height="110" viewBox="0 0 120 110" fill="none" stroke="var(--orange)" stroke-width="1" aria-hidden="true">
+        <circle cx="34" cy="34" r="24" stroke-opacity="0.5"></circle>
+        <circle cx="50" cy="48" r="24" stroke-opacity="0.65"></circle>
+        <circle cx="66" cy="62" r="24" stroke-opacity="0.8"></circle>
+        <circle cx="82" cy="76" r="24"></circle>
+        <circle cx="82" cy="76" r="10" fill="var(--orange)" stroke="none"></circle>
+      </svg>
+    </div>
+
+    <div class="groups">
+      {
+        skillGroups.map((g) => (
+          <div class="group">
+            <div class="group-head" data-reveal="up">
+              <h3 class="group-title">{g.title}</h3>
+              <p class="group-cap">{g.caption}</p>
+            </div>
+            <ul class="skills" data-reveal-stagger>
+              {g.items.map((item) => (
+                <li data-reveal="up">{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="tools">
+      <p class="tools-label">{stackIntro.toolsLabel}</p>
+      <dl class="tools-list" data-reveal-stagger>
+        {
+          tools.map((t) => (
+            <div class="tool" data-reveal="up">
+              <dt>{t.group}</dt>
+              <dd>{t.list}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+  .groups { border-top: 1px solid var(--line); }
+  .group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 48px;
+    padding: 36px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .group-head { flex: 1 1 240px; }
+  .group-title { font-size: 22px; font-weight: 550; letter-spacing: -0.03em; line-height: 1.6; }
+  .group-cap { font-size: var(--text-ui); color: var(--muted); margin-top: 6px; }
+  .skills {
+    flex: 2 1 480px;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 32px;
+    font-size: 15px;
+  }
+  .skills li {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .skills li::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--orange);
+    flex: none;
+    transform: translateY(-2px);
+  }
+  @media (max-width: 559.98px) {
+    .skills { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 48px;
+  }
+  .tools-label {
+    flex: 1 1 240px;
+    font-family: var(--font-data);
+    font-size: var(--text-caption);
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .tools-list { flex: 2 1 480px; min-width: 0; }
+  .tool {
+    display: flex;
+    gap: 24px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .tool dt {
+    width: 120px;
+    flex: none;
+    font-family: var(--font-data);
+    font-size: var(--text-caption);
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .tool dd { font-size: 15px; min-width: 0; }
+  @media (max-width: 419.98px) {
+    .tool dt { width: 96px; }
+  }
+</style>

@@ -1,0 +1,169 @@
+---
+import type { ProjectArtId } from '../data/projects';
+
+interface Props {
+  art: ProjectArtId;
+}
+const { art } = Astro.props;
+---
+
+{
+  art === 'launcher' && (
+    <div class="art launcher" aria-hidden="true" data-art="launcher">
+      <div class="tile t1" data-tilt="40" />
+      <div class="tile t2" data-tilt="30" />
+      <div class="tile t3" data-tilt="0" />
+      <div class="tile t4" data-tilt="-30" />
+      <div class="tile t5" data-tilt="-40" />
+    </div>
+  )
+}
+
+{
+  art === 'dashboard' && (
+    <div class="art dashboard" aria-hidden="true" data-art="dashboard">
+      <div class="side">
+        <div style="height: 6px; width: 70%; background: var(--orange)" />
+        <div style="height: 5px; width: 85%" />
+        <div style="height: 5px; width: 60%" />
+        <div style="height: 5px; width: 75%" />
+      </div>
+      <div class="main">
+        <div class="kpis">
+          <div />
+          <div />
+          <div class="on" />
+        </div>
+        <div class="bars">
+          {[35, 55, 45, 80, 60, 70].map((h, i) => (
+            <div class:list={['bar', { on: i === 3 }]} style={`height: ${h}%`} data-bar />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+{
+  art === 'browser' && (
+    <div class="art browser" aria-hidden="true" data-art="browser">
+      <div class="chrome">
+        <span />
+        <span />
+        <span />
+      </div>
+      <div class="page">
+        <div class="text">
+          <div style="height: 10px; width: 90%; background: var(--ink)" />
+          <div style="height: 10px; width: 65%; background: var(--ink)" />
+          <div style="height: 5px; width: 80%; margin-top: 4px" />
+          <div style="height: 5px; width: 70%" />
+          <div style="height: 14px; width: 40%; background: var(--ink); margin-top: 6px" />
+        </div>
+        <div class="image" data-shift />
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .art { border-radius: 5px; }
+
+  /* Game launcher: cover flow */
+  .launcher {
+    width: 78%;
+    height: 66%;
+    background: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 24px 40px -24px rgba(32, 33, 30, 0.6);
+  }
+  .tile {
+    aspect-ratio: 3 / 4;
+    border-radius: 3px;
+    transform: perspective(300px) rotateY(var(--tilt, 0deg));
+  }
+  .t1 { width: 16%; background: #3a3b36; --tilt: 40deg; }
+  .t2 { width: 18%; background: #4a4b45; --tilt: 30deg; }
+  .t3 { width: 26%; background: var(--orange); transform: none; }
+  .t4 { width: 18%; background: #4a4b45; --tilt: -30deg; }
+  .t5 { width: 16%; background: #3a3b36; --tilt: -40deg; }
+
+  /* CRM dashboard */
+  .dashboard {
+    width: 80%;
+    height: 68%;
+    background: #f7f6f2;
+    border: 1px solid var(--line);
+    display: flex;
+    overflow: hidden;
+    box-shadow: 0 24px 40px -28px rgba(32, 33, 30, 0.5);
+  }
+  .side {
+    width: 22%;
+    background: var(--ink);
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .side > div { background: #4a4b45; border-radius: 2px; }
+  .main {
+    flex: 1;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .kpis { display: flex; gap: 8px; }
+  .kpis > div { flex: 1; height: 30px; background: var(--surface); border-radius: 3px; }
+  .kpis > .on { background: var(--orange); }
+  .bars {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding-top: 6px;
+  }
+  .bar {
+    flex: 1;
+    background: var(--line);
+    border-radius: 2px;
+    transform-origin: bottom;
+  }
+  .bar.on { background: var(--orange); }
+
+  /* Browser frame */
+  .browser {
+    width: 80%;
+    height: 68%;
+    background: #f7f6f2;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 40px -28px rgba(32, 33, 30, 0.5);
+  }
+  .chrome {
+    height: 18px;
+    flex: none;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 8px;
+  }
+  .chrome span { width: 5px; height: 5px; border-radius: 50%; background: var(--line-strong); }
+  .page { flex: 1; padding: 14px; display: flex; gap: 12px; }
+  .text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    justify-content: center;
+  }
+  .text > div { background: var(--line); border-radius: 2px; }
+  .image { flex: 1; background: var(--orange); border-radius: 3px; }
+</style>

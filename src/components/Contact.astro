@@ -1,0 +1,131 @@
+---
+import Arrow from './Arrow.astro';
+import { contact, links, site } from '../data/site';
+---
+
+<section id="contact" class="section" aria-labelledby="contact-title">
+  <div class="container inner">
+    <div class="left">
+      <p class="badge" data-reveal="up">{site.availability}</p>
+      <h2 id="contact-title" class="title" tabindex="-1" data-reveal="lines">
+        {contact.title[0]}<br />{contact.title[1]}<span class="accent">{contact.title[2]}</span>
+      </h2>
+      <p class="lead" data-reveal="up">{contact.lead}</p>
+      <div data-reveal="up">
+        <a class="btn btn-primary" href={links.mailto} data-magnetic>
+          <span class="btn-label">{contact.cta} <Arrow name="arrow-up-right" size={16} class="nudge-diag" /></span>
+        </a>
+      </div>
+    </div>
+
+    <div class="right">
+      <svg class="orbit" viewBox="0 0 240 200" fill="none" stroke="var(--orange)" stroke-width="1" aria-hidden="true" data-contact-orbit>
+        <ellipse cx="120" cy="100" rx="100" ry="38" transform="rotate(25 120 100)"></ellipse>
+        <ellipse cx="120" cy="100" rx="100" ry="38" transform="rotate(-25 120 100)"></ellipse>
+        <ellipse cx="120" cy="100" rx="38" ry="90" stroke-opacity="0.6"></ellipse>
+        <circle cx="120" cy="100" r="16" fill="var(--orange)" stroke="none"></circle>
+      </svg>
+
+      <div class="row email-row" data-reveal="up">
+        <a class="email" href={links.mailto}>{site.email}</a>
+        <button type="button" class="copy" aria-label="Copy email address" data-copy={site.email}>
+          <span class="copy-label" aria-hidden="true"><span data-copy-text>Copy</span></span>
+          <span class="copy-icons" aria-hidden="true">
+            <Arrow name="copy" size={16} class="i-copy" />
+            <Arrow name="check" size={16} class="i-check" />
+          </span>
+        </button>
+      </div>
+      <a class="row link-row" href={links.linkedin} target="_blank" rel="noopener" data-reveal="up">
+        {contact.linkedin}
+        <Arrow name="arrow-up-right" size={14} class="nudge-diag" />
+      </a>
+      <a class="row link-row" href={links.portfolio} target="_blank" rel="noopener" data-reveal="up">
+        {contact.caseStudies}
+        <Arrow name="arrow-up-right" size={14} class="nudge-diag" />
+      </a>
+      <p class="loc" data-reveal="up">{contact.locationLine}</p>
+      <p class="visually-hidden" aria-live="polite" data-copy-status></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 56px;
+    align-items: flex-end;
+  }
+  .left {
+    flex: 1 1 520px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .title {
+    font-size: clamp(56px, 7.6vw, 112px);
+    font-weight: 550;
+    line-height: 1.02;
+    letter-spacing: -0.075em;
+  }
+  .accent { color: var(--orange); }
+  .lead { font-size: 17px; color: var(--muted); max-width: 440px; }
+
+  .right {
+    flex: 1 1 360px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .orbit {
+    width: 220px;
+    height: auto;
+    align-self: center;
+    margin-bottom: 24px;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    min-height: 56px;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+  }
+  .email {
+    text-decoration: none;
+    color: var(--ink);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .email:hover { color: var(--accent-text); }
+  .link-row {
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .copy {
+    min-width: var(--target);
+    height: var(--target);
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    font-size: 12px;
+    flex: none;
+  }
+  .copy-label { color: var(--muted); }
+  .copy-icons { position: relative; width: 16px; height: 16px; }
+  .copy-icons :global(svg) { position: absolute; inset: 0; }
+  .copy-icons :global(.i-check) { opacity: 0; }
+  .loc { font-size: 15px; color: var(--muted); padding-top: 18px; }
+
+  @media (max-width: 419.98px) {
+    .left { flex-basis: 100%; }
+    .right { flex-basis: 100%; }
+  }
+</style>

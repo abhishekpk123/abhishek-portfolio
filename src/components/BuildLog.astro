@@ -1,0 +1,34 @@
+---
+import Arrow from './Arrow.astro';
+import { links, work } from '../data/site';
+const b = work.buildLog;
+---
+
+<div class="panel" data-reveal="up">
+  <div class="text">
+    <p class="head"><span class="title">{b.title}</span><span class="count">{b.count}</span></p>
+    <p class="body">{b.body}</p>
+  </div>
+  <a class="btn btn-primary btn-sm" href={links.portfolio} target="_blank" rel="noopener" data-magnetic>
+    <span class="btn-label">{b.cta} <Arrow name="plus" size={16} class="nudge-spin" /></span>
+  </a>
+</div>
+
+<style>
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    padding: clamp(28px, 4vw, 48px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .text { display: flex; flex-direction: column; gap: 8px; }
+  .head { display: flex; align-items: baseline; gap: 12px; }
+  .title { font-size: 32px; font-weight: 550; letter-spacing: -0.05em; line-height: 1.6; }
+  .count { font-size: 15px; color: var(--muted); }
+  .body { font-size: 15px; color: var(--muted); }
+</style>

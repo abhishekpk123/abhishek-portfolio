@@ -1,0 +1,153 @@
+---
+import Arrow from './Arrow.astro';
+import { experience } from '../data/experience';
+import { links, path } from '../data/site';
+
+/** Splits text so [bracketed placeholders] render visibly as placeholders. */
+const parts = (text: string) =>
+  text.split(/(\[[^\]]+\])/).filter(Boolean).map((t) => ({ text: t, placeholder: /^\[.*\]$/.test(t) }));
+---
+
+<section id="path" class="section" aria-labelledby="path-title">
+  <div class="container stack">
+    <p class="label" data-reveal="type">{path.label}</p>
+    <div class="head-row">
+      <div class="head-copy" style="max-width: 620px">
+        <h2 id="path-title" class="h2" tabindex="-1" data-reveal="lines">
+          {path.title[0]}<br />{path.title[1]}
+        </h2>
+        <p data-reveal="up">{path.lead}</p>
+      </div>
+      <svg width="150" height="110" viewBox="0 0 150 110" fill="none" aria-hidden="true">
+        <rect x="8" y="46" width="84" height="56" rx="3" stroke="#c9c8bf"></rect>
+        <rect x="30" y="30" width="84" height="56" rx="3" stroke="var(--orange)" fill="#f8d6c8" fill-opacity="0.6"></rect>
+        <rect x="52" y="14" width="84" height="56" rx="3" stroke="var(--orange)" fill="#f2f1ec"></rect>
+        <circle cx="94" cy="42" r="8" fill="var(--orange)"></circle>
+      </svg>
+    </div>
+
+    <div class="timeline" data-timeline>
+      <span class="spine" aria-hidden="true" data-timeline-line></span>
+      <ol class="rows">
+        {
+          experience.map((r) => (
+            <li class="row" data-timeline-row>
+              <div class="when" data-row-meta>
+                <span>{r.dates}</span>
+                <span>{r.num}</span>
+              </div>
+              <div class="what">
+                <h3 class="company" data-row-title>{r.company}</h3>
+                <p class="role">{r.title}</p>
+                <p class="loc">{r.location}</p>
+                <p class="desc">
+                  {parts(r.body).map((p) => (p.placeholder ? <span class="placeholder">{p.text}</span> : p.text))}
+                </p>
+                {r.tags && (
+                  <ul class="tags row-tags" data-row-tags>
+                    {r.tags.map((t) => (
+                      <li class="tag">{t}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="studio" data-reveal="up">
+      <div class="studio-text">
+        <p class="studio-label">{path.studio.label}</p>
+        <p class="studio-title">{path.studio.title}</p>
+        <p class="studio-body">{path.studio.body}</p>
+      </div>
+      <a class="link-underline gap-32" href={links.mailto}>
+        {path.studio.cta}
+        <Arrow name="arrow-up-right" size={14} class="nudge-diag" />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+  .timeline { position: relative; }
+  .spine {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--ink);
+    transform-origin: top center;
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  .rows { border-top: 1px solid var(--line); }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 32px;
+    padding: 40px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .when {
+    flex: 0 1 300px;
+    display: flex;
+    gap: 40px;
+    font-family: var(--font-data);
+    font-size: var(--text-caption);
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .what {
+    flex: 1 1 480px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .company {
+    font-size: var(--text-h3);
+    font-weight: 550;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+  }
+  .role { font-size: 15px; font-weight: 600; }
+  .loc { font-size: 15px; color: var(--muted); }
+  .desc { font-size: var(--text-body); color: var(--muted); max-width: 640px; margin-top: 8px; }
+  .row-tags { margin-top: 6px; }
+
+  @media (max-width: 767.98px) {
+    .row { flex-direction: column; }
+    .when { flex: none; }
+    .what { flex: none; }
+  }
+
+  .studio {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-panel);
+    padding: clamp(28px, 4vw, 48px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+  }
+  .studio-text { display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
+  .studio-label {
+    font-family: var(--font-data);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .studio-title { font-size: 26px; font-weight: 550; letter-spacing: -0.04em; line-height: 1.25; }
+  .studio-body { font-size: 15px; color: var(--muted); }
+</style>

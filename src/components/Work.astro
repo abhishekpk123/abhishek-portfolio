@@ -1,0 +1,96 @@
+---
+import Arrow from './Arrow.astro';
+import BuildLog from './BuildLog.astro';
+import ProjectCard from './ProjectCard.astro';
+import { projects } from '../data/projects';
+import { links, work } from '../data/site';
+
+interface Props {
+  /** slug -> href for case studies that are published. */
+  published?: Record<string, string>;
+}
+const { published = {} } = Astro.props;
+---
+
+<section id="work" class="section" aria-labelledby="work-title">
+  <div class="container stack">
+    <div class="label-row">
+      <p class="label" data-reveal="type">{work.label}</p>
+      <p class="aside">{work.labelAside}</p>
+    </div>
+
+    <div class="head-row">
+      <h2 id="work-title" class="h2" tabindex="-1" data-reveal="lines">
+        {work.title[0]}<br />{work.title[1]}
+      </h2>
+      <svg width="180" height="110" viewBox="0 0 180 110" fill="none" stroke="var(--orange)" stroke-width="1.2" aria-hidden="true">
+        <rect x="10" y="40" width="70" height="56" rx="3" stroke-dasharray="4 4"></rect>
+        <rect x="40" y="24" width="70" height="56" rx="3" fill="#f8d6c8"></rect>
+        <rect x="70" y="8" width="70" height="56" rx="3" fill="var(--orange)"></rect>
+        <path d="M150 36h24M166 28l8 8-8 8" stroke="#20211e"></path>
+      </svg>
+    </div>
+
+    <div class="cards" data-cards>
+      {
+        projects.map((p, i) => (
+          <ProjectCard project={p} index={i} href={published[p.slug]} />
+        ))
+      }
+    </div>
+
+    <div class="foot">
+      <p class="note" data-reveal="up">{work.footnote}</p>
+      <a class="link-underline" href={links.portfolio} target="_blank" rel="noopener">
+        {work.allProjects}
+        <Arrow name="arrow-up-right" size={14} class="nudge-diag" />
+      </a>
+    </div>
+
+    <BuildLog />
+  </div>
+</section>
+
+<style>
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+  }
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .aside {
+    font-family: var(--font-data);
+    font-size: var(--text-caption);
+    color: var(--muted);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px 28px;
+    align-items: start;
+  }
+  @media (min-width: 768px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+    }
+    .cards > :global(:nth-child(2)) { margin-top: 48px; }
+    .cards > :global(:nth-child(3)) { margin-top: 96px; }
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .note { font-size: 15px; color: var(--muted); max-width: 360px; }
+</style>

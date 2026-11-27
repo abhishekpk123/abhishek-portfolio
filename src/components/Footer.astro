@@ -23,8 +23,9 @@ const { home = false } = Astro.props;
 
 <style>
   .footer {
-    padding-top: 32px;
-    padding-bottom: 32px;
+    /* 23px + 44px tap targets keeps the reference's 90px footer height. */
+    padding-top: 23px;
+    padding-bottom: 23px;
     display: flex;
     justify-content: space-between;
     align-items: center;
