@@ -35,15 +35,18 @@ export function scrollToHash(hash: string): boolean {
   if (!target) return false;
 
   if (lenis) {
+    // A link in the mobile menu fires while Lenis is paused for the open menu. Resume it first:
+    // Lenis.start() resets any running scroll, so resuming later (on menu close) would cancel ours.
+    if (lenis.isStopped) lenis.start();
+    // If the page was just moved without Lenis (scrollbar, keyboard, focus scroll) and its scroll
+    // event has not been processed yet, Lenis would animate from a stale position. Sync first.
+    if (!lenis.isScrolling) lenis.scrollTo(window.scrollY, { immediate: true, force: true });
     // Lenis already honours scroll-padding-top on <html>; replace it with the live header height.
     const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     lenis.scrollTo(toTop ? 0 : target, {
       offset: toTop ? 0 : padding - headerHeight(),
       duration: 1.2,
       easing: easeOutExpo,
-      // Scroll even if Lenis is paused: a link in the mobile menu fires before the menu
-      // finishes closing and resumes Lenis.
-      force: true,
     });
   } else if (toTop) {
     window.scrollTo({ top: 0 });
