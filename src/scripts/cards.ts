@@ -1,5 +1,5 @@
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { onceInView } from './inview';
 
 /**
  * 6.7 Project cards.
@@ -12,24 +12,20 @@ export function initCards(reduced: boolean, signal: AbortSignal): () => void {
   if (!cards.length || reduced) return () => {};
 
   gsap.set(cards, { y: 40 });
-  ScrollTrigger.batch(cards, {
-    start: 'top 88%',
-    once: true,
-    onEnter: (batch) => {
-      gsap.to(batch, { opacity: 1, y: 0, duration: 0.9, stagger: 0.1, ease: 'site-out', clearProps: 'transform' });
-      batch.forEach((card, i) => {
-        const thumb = card.querySelector('[data-card-thumb]');
-        if (!thumb) return;
-        gsap.fromTo(
-          thumb,
-          { clipPath: 'inset(100% 0% 0% 0%)' },
-          { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, delay: i * 0.1, ease: 'site-inout' },
-        );
-      });
-    },
+  const stopReveal = onceInView(cards, 0.88, (batch) => {
+    gsap.to(batch, { opacity: 1, y: 0, duration: 0.9, stagger: 0.1, ease: 'site-out', clearProps: 'transform' });
+    batch.forEach((card, i) => {
+      const thumb = card.querySelector('[data-card-thumb]');
+      if (!thumb) return;
+      gsap.fromTo(
+        thumb,
+        { clipPath: 'inset(100% 0% 0% 0%)' },
+        { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, delay: i * 0.1, ease: 'site-inout' },
+      );
+    });
   });
 
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return () => {};
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return stopReveal;
 
   const cursor = document.createElement('div');
   cursor.className = 'view-cursor';
@@ -97,6 +93,7 @@ export function initCards(reduced: boolean, signal: AbortSignal): () => void {
   window.addEventListener('scroll', hide, { signal, passive: true });
 
   return () => {
+    stopReveal();
     cursor.remove();
     cards.forEach((c) => c.querySelector<HTMLElement>('[data-card-thumb]')?.style.removeProperty('--px'));
   };

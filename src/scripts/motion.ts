@@ -76,25 +76,40 @@ export function initMotion(): void {
     if (fn) cleanups.push(fn);
   };
 
-  // Stage 1: interaction, right away.
+  // Stage 1: interaction. Anchors and the header (mobile menu) first, the rest one task each.
   initAnchors(signal);
   add(safely('header', () => initHeader(reduced, signal)));
-  add(safely('palette', () => initPalette(reduced, signal)));
-  add(safely('copy', () => initCopy(signal)));
-  add(safely('method', () => initMethod(reduced, signal)));
-
-  // Stage 2: scroll motion, in its own chunk and tasks. Tracked by one context for destroy.
   const context = gsap.context(() => {});
   ctx = context;
-  scrollMotion ??= import('./scroll-motion');
-  void scrollMotion
-    .then((m) => {
-      if (!signal.aborted) return m.initScrollMotion({ reduced, still, signal, context, add, safely });
-    })
-    .catch((err) => {
+  const interaction: [string, () => (() => void) | void][] = [
+    ['palette', () => initPalette(reduced, signal)],
+    ['copy', () => initCopy(signal)],
+    ['method', () => initMethod(reduced, signal)],
+  ];
+
+  void (async () => {
+    for (const [name, fn] of interaction) {
+      await yieldToMain();
+      if (signal.aborted) return;
+      add(safely(name, fn));
+    }
+    // Stage 2: scroll motion, in its own chunk and tasks. Tracked by one context for destroy.
+    try {
+      scrollMotion ??= import('./scroll-motion');
+      const m = await scrollMotion;
+      if (!signal.aborted) await m.initScrollMotion({ reduced, still, signal, context, add, safely });
+    } catch (err) {
       console.error('[motion] scroll motion failed to load', err);
       root.classList.add('motion-off');
-    });
+    }
+  })();
+}
+
+/** Gives the browser a chance to paint and handle input between setup steps. */
+function yieldToMain(): Promise<void> {
+  const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (s?.yield) return s.yield();
+  return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 export function destroyMotion(): void {

@@ -53,6 +53,18 @@ function initSmoothScroll(signal: AbortSignal): () => void {
   };
 }
 
+/** 6.10 The Path timeline's vertical line draws with scroll (scrubbed, so it stays on ScrollTrigger). */
+function initTimelineSpine(still: boolean): void {
+  const timeline = document.querySelector('[data-timeline]');
+  const spine = timeline?.querySelector('[data-timeline-line]');
+  if (still || !timeline || !spine) return;
+  gsap.fromTo(spine, { scaleY: 0, opacity: 1 }, {
+    scaleY: 1,
+    ease: 'none',
+    scrollTrigger: { trigger: timeline, start: 'top 75%', end: 'bottom 60%', scrub: 0.5 },
+  });
+}
+
 function yieldToMain(): Promise<void> {
   const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
   if (s?.yield) return s.yield();
@@ -64,6 +76,7 @@ export async function initScrollMotion({ reduced, still, signal, context, add, s
 
   const steps: [string, () => Cleanup][] = [
     ['reveals', () => initReveals(still)],
+    ['timeline', () => initTimelineSpine(still)],
     ['cards', () => initCards(still, signal)],
     ['counters', () => initCounters(still)],
     ['hero', () => initHero(still)],

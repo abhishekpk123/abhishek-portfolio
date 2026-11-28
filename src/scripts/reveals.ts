@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { SplitText as SplitTextType } from 'gsap/SplitText';
+import { onceInView } from './inview';
 
 const LINES_OPTS = { type: 'lines', mask: 'lines', linesClass: 'line', aria: 'none' } as const;
 
@@ -32,89 +32,78 @@ function splitChars(el: HTMLElement): { chars: HTMLElement[]; revert: () => void
   return { chars, revert: () => (el.innerHTML = original) };
 }
 
+const all = <T extends Element = HTMLElement>(sel: string) => [...document.querySelectorAll<T>(sel)];
+
 /**
- * 6.3 Scroll reveals and 6.10 Path timeline.
- * Text is split lazily, when it scrolls into view, so boot does no line measuring at all.
- * Returns a cleanup for the DOM changes the GSAP context cannot revert.
+ * 6.3 Scroll reveals and 6.10 Path timeline (row cascade).
+ * One-shot reveals use IntersectionObserver; text is split lazily, when it comes into view.
+ * Returns a cleanup for observers and DOM changes the GSAP context cannot revert.
  */
 export function initReveals(reduced: boolean): () => void {
   if (reduced) return () => {};
   let alive = true;
   const cleanups: (() => void)[] = [];
-  const onEnter = (trigger: Element, start: string, fn: () => void) =>
-    ScrollTrigger.create({ trigger, start, once: true, onEnter: fn });
+  const watch = (targets: Element[], offset: number, fn: (els: Element[]) => void) =>
+    cleanups.push(onceInView(targets, offset, (els) => alive && fn(els)));
   /** Runs fn with SplitText once it has loaded (instantly after the first time). */
-  const withSplit = (fn: (ST: typeof SplitTextType) => void) =>
-    void loadSplitText().then((ST) => alive && fn(ST));
+  const withSplit = (fn: (ST: typeof SplitTextType) => void) => void loadSplitText().then((ST) => alive && fn(ST));
 
-  // Warm the chunk while the browser is idle so the first heading does not wait on the network.
-  const idle = (window as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
-  if (idle) idle(() => void loadSplitText());
-  else setTimeout(() => void loadSplitText(), 1500);
+  // Fetch SplitText shortly before the first split text gets close, never during page load.
+  const firstSplit = document.querySelector('[data-reveal="lines"], [data-reveal="type"], [data-row-title]');
+  if (firstSplit) watch([firstSplit], 1.25, () => void loadSplitText());
 
   // Headings: masked line reveal. autoSplit re-splits on resize (debounced) and keeps progress.
-  gsap.utils.toArray<HTMLElement>('[data-reveal="lines"]').forEach((el) => {
-    onEnter(el, 'top 85%', () => withSplit((SplitText) => {
-      gsap.set(el, { opacity: 1 });
-      const split = SplitText.create(el, {
-        ...LINES_OPTS,
-        autoSplit: true,
-        onSplit: (self) => gsap.from(self.lines, { yPercent: 105, duration: 0.9, stagger: 0.08, ease: 'site-out' }),
-      });
-      cleanups.push(() => split.revert());
-    }));
-  });
+  watch(all('[data-reveal="lines"]'), 0.85, (els) =>
+    withSplit((SplitText) =>
+      els.forEach((el) => {
+        gsap.set(el, { opacity: 1 });
+        const split = SplitText.create(el, {
+          ...LINES_OPTS,
+          autoSplit: true,
+          onSplit: (self) => gsap.from(self.lines, { yPercent: 105, duration: 0.9, stagger: 0.08, ease: 'site-out' }),
+        });
+        cleanups.push(() => split.revert());
+      }),
+    ),
+  );
 
   // Mono labels: quick type-on.
-  gsap.utils.toArray<HTMLElement>('[data-reveal="type"]').forEach((el) => {
-    onEnter(el, 'top 90%', () => {
-      const { chars, revert } = splitChars(el);
+  watch(all('[data-reveal="type"]'), 0.9, (els) =>
+    els.forEach((el) => {
+      const { chars, revert } = splitChars(el as HTMLElement);
       cleanups.push(revert);
       gsap.set(el, { opacity: 1 });
       gsap.from(chars, { opacity: 0, duration: 0.25, stagger: 0.012, ease: 'none' });
-    });
-  });
+    }),
+  );
 
-  // Fade-up. Batching staggers whatever enters together, so grouped children cascade.
-  const ups = gsap.utils.toArray<HTMLElement>('[data-reveal="up"]');
+  // Fade-up. Whatever enters together cascades (so grouped children stagger by 0.06s).
+  const ups = all('[data-reveal="up"]');
   gsap.set(ups, { y: 24 });
-  ScrollTrigger.batch(ups, {
-    start: 'top 88%',
-    once: true,
-    onEnter: (batch) =>
-      gsap.to(batch, {
-        opacity: 1,
-        y: 0,
-        duration: 0.7,
-        stagger: 0.06,
-        ease: 'site-out',
-        overwrite: true,
-        clearProps: 'transform',
-      }),
+  watch(ups, 0.88, (els) =>
+    gsap.to(els, { opacity: 1, y: 0, duration: 0.7, stagger: 0.06, ease: 'site-out', overwrite: true, clearProps: 'transform' }),
+  );
+
+  // Rules: metric top lines draw from the left.
+  watch(all('[data-reveal="rule"]'), 0.92, (els) =>
+    gsap.fromTo(els, { scaleX: 0 }, { scaleX: 1, duration: 1, ease: 'site-out', stagger: 0.06 }),
+  );
+
+  // Section borders draw when the bottom of the section reaches the viewport: observe a 1px marker.
+  all('.section').forEach((sec) => {
+    const marker = document.createElement('span');
+    marker.setAttribute('aria-hidden', 'true');
+    marker.style.cssText = 'position:absolute;left:0;bottom:0;width:1px;height:1px;pointer-events:none';
+    sec.append(marker);
+    cleanups.push(() => marker.remove());
+    watch([marker], 0.96, () => gsap.fromTo(sec, { '--rule': 0 }, { '--rule': 1, duration: 1, ease: 'site-out' }));
   });
 
-  // Rules: metric top lines and section borders draw from the left.
-  gsap.utils.toArray<HTMLElement>('[data-reveal="rule"]').forEach((el) => {
-    onEnter(el, 'top 92%', () => gsap.fromTo(el, { scaleX: 0 }, { scaleX: 1, duration: 1, ease: 'site-out' }));
-  });
-  gsap.utils.toArray<HTMLElement>('.section').forEach((sec) => {
-    onEnter(sec, 'bottom 96%', () => gsap.fromTo(sec, { '--rule': 0 }, { '--rule': 1, duration: 1, ease: 'site-out' }));
-  });
-
-  // 6.10 Path timeline: spine draws with scroll; each row cascades meta, title, details, tags.
-  const timeline = document.querySelector<HTMLElement>('[data-timeline]');
-  if (timeline) {
-    const spine = timeline.querySelector('[data-timeline-line]');
-    if (spine) {
-      gsap.fromTo(spine, { scaleY: 0, opacity: 1 }, {
-        scaleY: 1,
-        ease: 'none',
-        scrollTrigger: { trigger: timeline, start: 'top 75%', end: 'bottom 60%', scrub: 0.5 },
-      });
-    }
-    timeline.querySelectorAll<HTMLElement>('[data-timeline-row]').forEach((row) => {
-      onEnter(row, 'top 82%', () => withSplit((SplitText) => {
-        const tl = gsap.timeline({ defaults: { ease: 'site-out' } });
+  // 6.10 Path rows cascade: meta, title (line reveal), details, tags.
+  watch(all('[data-timeline-row]'), 0.82, (rows) =>
+    withSplit((SplitText) =>
+      rows.forEach((row, i) => {
+        const tl = gsap.timeline({ defaults: { ease: 'site-out' }, delay: i * 0.12 });
         tl.fromTo(row.querySelectorAll('[data-row-meta]'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5 });
         const title = row.querySelector<HTMLElement>('[data-row-title]');
         if (title) {
@@ -125,9 +114,9 @@ export function initReveals(reduced: boolean): () => void {
         }
         tl.fromTo(row.querySelectorAll('[data-row-fade]'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.06 }, 0.3);
         tl.fromTo(row.querySelectorAll('[data-row-tags] > li'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.05 }, 0.5);
-      }));
-    });
-  }
+      }),
+    ),
+  );
 
   return () => {
     alive = false;
