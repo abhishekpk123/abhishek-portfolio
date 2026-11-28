@@ -7,7 +7,7 @@ export interface SkillGroup {
 export const skillGroups: SkillGroup[] = [
   {
     title: 'Product design',
-    caption: 'Find the problem. Shape the product.',
+    caption: 'Research, flows and the screens themselves.',
     items: [
       'UX research & synthesis',
       'Design thinking',
@@ -19,7 +19,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     title: 'Web & Framer',
-    caption: 'Sites that load fast and get found.',
+    caption: 'Framer sites, and getting them found.',
     items: [
       'Framer development',
       'Framer CMS & blogs',
@@ -30,15 +30,15 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
   {
-    title: 'AI-native build',
-    caption: 'From PRD to working software.',
+    title: 'Software build',
+    caption: 'Desktop apps, from a written spec to the shop PC.',
     items: [
-      'AI-assisted research',
-      'PRDs & build workflows',
+      'PRDs & decision logs',
       'Claude Code development',
       'Electron desktop apps',
       'React, Vite & Tailwind',
-      'Internal tools & B2B dashboards',
+      'SQLite, offline first',
+      'Signed installers & in-app updates',
     ],
   },
 ];

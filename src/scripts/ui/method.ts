@@ -1,5 +1,5 @@
 import { gsap } from 'gsap';
-import type { Step } from '../data/steps';
+import type { Step } from '../../data/steps';
 
 /**
  * 6.9 Method stepper. Steps are toggle buttons in an <ol>; Up/Down/Home/End move focus,

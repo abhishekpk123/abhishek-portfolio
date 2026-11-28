@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 import type { SplitText as SplitTextType } from 'gsap/SplitText';
-import { onceInView } from './inview';
+import { onceInView } from '../core/inview';
 
 const LINES_OPTS = { type: 'lines', mask: 'lines', linesClass: 'line', aria: 'none' } as const;
 

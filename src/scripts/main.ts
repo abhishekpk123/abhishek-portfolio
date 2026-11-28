@@ -13,12 +13,12 @@
 import { gsap } from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
 
-import { initCopy } from './copy';
-import { initHeader } from './header';
-import { initMethod } from './method';
-import { initPalette } from './palette';
-import { scrollToHash } from './scroll';
-import { initToc } from './toc';
+import { initCopy } from './ui/copy';
+import { initHeader } from './ui/header';
+import { initMethod } from './ui/method';
+import { initPalette } from './ui/palette';
+import { scrollToHash } from './core/scroll';
+import { initToc } from './ui/toc';
 
 declare global {
   interface Window {
@@ -36,7 +36,7 @@ const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 let ctx: gsap.Context | null = null;
 let controller: AbortController | null = null;
 let cleanups: (() => void)[] = [];
-let scrollMotion: Promise<typeof import('./scroll-motion')> | null = null;
+let scrollMotion: Promise<typeof import('./effects/scroll-motion')> | null = null;
 
 /** Runs one module; a failure in one never takes the rest of the page down. */
 function safely<T>(name: string, fn: () => T): T | undefined {
@@ -99,7 +99,7 @@ export function initMotion(): void {
     }
     // Stage 2: scroll motion, in its own chunk and tasks. Tracked by one context for destroy.
     try {
-      scrollMotion ??= import('./scroll-motion');
+      scrollMotion ??= import('./effects/scroll-motion');
       const m = await scrollMotion;
       if (!signal.aborted) await m.initScrollMotion({ reduced, still, signal, context, add, safely });
     } catch (err) {

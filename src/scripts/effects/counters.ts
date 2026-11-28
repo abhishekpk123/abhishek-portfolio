@@ -24,7 +24,7 @@ export function initCounters(reduced: boolean): () => void {
             duration: 1.2,
             ease: 'power2.out',
             onUpdate: () => {
-              el.textContent = String(Math.round(counter.v));
+              el.textContent = Math.round(counter.v).toLocaleString('en-IN');
             },
           }),
         );
@@ -42,6 +42,6 @@ export function initCounters(reduced: boolean): () => void {
   return () => {
     io.disconnect();
     tweens.forEach((t) => t.kill());
-    els.forEach((el) => (el.textContent = el.dataset.count ?? el.textContent));
+    els.forEach((el) => (el.textContent = Number(el.dataset.count ?? 0).toLocaleString('en-IN')));
   };
 }

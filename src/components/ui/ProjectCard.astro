@@ -1,9 +1,9 @@
 ---
 import { Picture } from 'astro:assets';
 import Arrow from './Arrow.astro';
-import ProjectArt from './ProjectArt.astro';
-import type { Project } from '../data/projects';
-import { vtName } from '../lib/work';
+import ProjectArt from '../art/ProjectArt.astro';
+import type { Project } from '../../data/projects';
+import { vtName } from '../../lib/work';
 
 interface Props {
   project: Project;

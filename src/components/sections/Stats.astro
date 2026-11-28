@@ -1,5 +1,5 @@
 ---
-import { stats, statsCallout } from '../data/site';
+import { stats, statsCallout } from '../../data/site';
 ---
 
 <section class="section stats" aria-label="At a glance">
@@ -8,8 +8,8 @@ import { stats, statsCallout } from '../data/site';
       stats.map((s) => (
         <div class="stat" data-reveal="up">
           <p class="num">
-            <span class="visually-hidden">{`${s.value}${s.suffix}`}</span>
-            <span aria-hidden="true"><span data-count={s.value}>{s.value}</span>{s.suffix}</span>
+            <span class="visually-hidden">{`${s.value.toLocaleString('en-IN')}${s.suffix}`}</span>
+            <span aria-hidden="true"><span data-count={s.value}>{s.value.toLocaleString('en-IN')}</span>{s.suffix}</span>
           </p>
           <p class="cap">
             {s.label[0]}

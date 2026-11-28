@@ -6,8 +6,8 @@ export const site = {
   location: 'Kerala, India',
   title: 'Abhishek P K · AI-Native Product Designer (UX/UI) · Figma + Framer',
   description:
-    'I design products, then I build them. Product design, Framer websites and AI-assisted development for founders, agencies and small teams in India, the UAE and the US.',
-  availability: 'Open to freelance product work',
+    'I design software and then build it myself: desktop apps for shop counters, Framer websites and SEO, for small businesses in India and the UAE.',
+  availability: 'Available for new projects',
   copyright: '© 2026 Abhishek P K · Designed and built by me.',
 } as const;
 
@@ -29,54 +29,50 @@ export const nav = [
 export const hero = {
   identity: ['Abhishek P K  -', 'AI-Native Product Designer'],
   title: ['Designed.', 'Then shipped.'],
-  lead: [
-    'I design products, then I build them.',
-    'Research to shipped product for founders, agencies and small teams.',
-  ],
-  cta: 'Explore my work',
+  lead: ['I design software, then build it myself,', 'so what you approve is what ships.'],
+  cta: 'See the work',
   captionTop: 'A sketch, taking shape.',
   captionBottom: 'Designed in Figma. Shipped in code.',
 } as const;
 
 /** Stats band. `value` is counted, `suffix` stays static. */
 export const stats = [
-  { value: 8, suffix: '+', label: ['Projects', 'shipped'] },
-  { value: 3, suffix: '', label: ['Products built', 'end to end'] },
-  { value: 2, suffix: '', label: ['Markets:', 'India & UAE'] },
+  { value: 4, suffix: '', label: ['Desktop apps', 'built for clients'] },
+  { value: 4459, suffix: '', label: ['Customer records', 'moved off Excel'] },
+  { value: 2, suffix: '', label: ['Countries:', 'India & UAE'] },
 ] as const;
 
 export const statsCallout = {
-  title: 'Design meets build.',
-  body: 'A product designer who also ships the working version.',
+  title: 'Same person, start to finish.',
+  body: 'Whoever designs the screens also writes the code, tests it and hands it over.',
 } as const;
 
 export const outcomes = {
-  label: 'Outcomes',
-  title: ['AI-native.', 'A workflow, not a label.'],
-  lead: 'What it means in practice: you get to a working product faster, and spend less doing it.',
+  label: 'From the work',
+  title: ['Numbers from', 'shipped projects.'],
+  lead: 'Every figure here comes from a project on this page and its own records. Nothing estimated.',
 } as const;
 
-/** Outcome metric tiles. */
+/** Outcome metric tiles. Each one must trace back to a project's records. */
 export const metrics = [
-  { value: 8, suffix: '+', label: 'projects shipped for clients in India and the UAE' },
-  { value: 2, suffix: ' days', label: 'for research and synthesis that used to take a week' },
-  { value: 1, suffix: ' session', label: 'from wireframe to high-fidelity UI' },
-  { value: 3, suffix: '', label: 'products shipped end to end in the past year' },
-  { value: 0, suffix: '', label: 'details lost in handoff, because I build what I design' },
-  { value: 5, suffix: '', label: 'certifications across UX, design thinking and cloud' },
+  { value: 4459, suffix: '', label: 'customer records moved from three Excel workbooks into Mank GTMS, live at the counter' },
+  { value: 62, suffix: ' ms', label: 'slowest bill save in the GST billing app, with three years of bills loaded' },
+  { value: 3, suffix: ' days', label: 'from approved requirements to v1.0 of Mank Game Manager, delivered remotely' },
+  { value: 15, suffix: '', label: 'releases of FGZ Customer Manager since handover, most installed by the client in the app' },
+  { value: 293, suffix: '', label: 'product decisions written down and numbered while building Mank GTMS' },
+  { value: 85, suffix: '%', label: 'more Google appearances for Kayora in the second month of SEO' },
 ] as const;
 
 export const work = {
   label: 'Selected work',
-  labelAside: 'Real clients. Live products.',
-  title: ['Less handoff.', 'More shipped.'],
-  footnote: 'Different domains. The same instinct: find the right problem, then build it.',
-  allProjects: 'Explore all projects',
+  labelAside: 'Recent client work',
+  title: ['Built for the', 'front counter.'],
+  footnote: 'All three are built for a single shop PC, offline first, for staff with a queue in front of them.',
+  allProjects: 'See all projects',
   buildLog: {
-    title: 'Build log',
-    count: '/8+',
-    body: 'The complete collection of shipped products, sites and experiments.',
-    cta: 'Open collection',
+    title: 'Every project',
+    body: 'Client software, websites and concept work, from the first projects to the latest.',
+    cta: 'See all projects',
   },
 } as const;
 
@@ -84,24 +80,24 @@ export const work = {
 export const allWork = {
   metaTitle: 'All work · Abhishek P K · AI-Native Product Designer',
   metaDescription:
-    'Every project by Abhishek P K: client software, websites and self-initiated design concepts, from research to shipped product.',
+    'Every project by Abhishek P K: client software and websites, then concept work. Case studies with the real numbers.',
   label: 'All work',
-  title: ['The build log.', 'Every project.'],
-  lead: 'Client products, websites and self-initiated concepts, in order. Case studies open on this site; concepts open in the Framer portfolio.',
-  footnote: 'Have something that belongs on this list?',
+  title: ['Every project,', 'in one place.'],
+  lead: 'Client software and websites first, then concept work from before the studio. Case studies open here; concepts open in my Framer portfolio.',
+  footnote: 'Have something that should be on this list?',
   cta: 'Start a project',
 } as const;
 
 export const method = {
   label: 'How I work',
-  title: ['Research in.', 'Product out.'],
-  lead: 'Six steps, one loop. Pick a step to see what happens inside it.',
+  title: ['How a project', 'moves.'],
+  lead: 'The same six steps on every project. Pick one to see what it involves.',
 } as const;
 
 export const path = {
   label: 'The path so far',
   title: ['From product teams', 'to my own studio.'],
-  lead: 'I started on product design teams, then kept going until I was designing and building whole products for clients myself.',
+  lead: 'I started out designing inside product teams. Now I design and build whole products for clients, through my own studio.',
   studio: {
     label: 'THE STUDIO',
     title: 'You work with me, not an account manager.',
@@ -111,22 +107,22 @@ export const path = {
 } as const;
 
 export const stackIntro = {
-  title: ['The thinking.', 'And the toolkit.'],
-  lead: "Design judgement, a builder's habits, and the tools to turn both into something people can use.",
+  title: ['What I bring', 'to a project.'],
+  lead: 'The design, the build, and the unglamorous parts that keep software working after launch: backups, updates and moving old data in.',
   toolsLabel: 'TOOLS I SHIP WITH',
 } as const;
 
 export const learning = {
-  title: ['Built on', 'curiosity.'],
+  title: ['Courses and', 'certificates.'],
   certsTitle: 'Certifications',
   educationTitle: 'Education',
 } as const;
 
 export const contact = {
-  title: ['Got an idea', 'worth ', 'shipping?'],
-  lead: "Bring me the rough version. I'll take it from research to a live product.",
-  cta: "Let's build",
+  title: ['Have something', 'to ', 'build?'],
+  lead: "Send me what you have, even if it's a spreadsheet or a voice note. I'll reply with questions, not a pitch.",
+  cta: 'Email me',
   linkedin: 'Connect on LinkedIn',
-  caseStudies: 'Full case studies',
+  caseStudies: 'Older case studies (Framer)',
   locationLine: 'Based in Kerala. Working with teams in India, the UAE and the US.',
 } as const;

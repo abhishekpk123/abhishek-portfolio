@@ -25,18 +25,27 @@ npm run og        # regenerate public/og.png (the social share image)
 
 ```
 src/
-  data/            all page copy (edit these, not the components)
-  content/work/    case studies, one Markdown file per project
-  components/      one component per section (Hero, Work, Path, ...)
-  pages/           index (home), work/ (all projects), work/[slug] (case study), 404
-  layouts/Base.astro   head, SEO, JSON-LD, fonts, page transitions, analytics
-  styles/          tokens.css (colors, type, spacing), global.css, motion.css
-  scripts/         motion and interaction (see "Motion" below)
-public/            favicon, og.png, robots.txt
-scripts/og.mjs     the OG image generator
-design/            the original design exports, for reference only (not built)
+  data/                  all page copy and project facts (edit these, not the components)
+  content/work/          case studies, one Markdown file per project
+  components/
+    layout/              on every page: Header, Footer, CommandPalette (Cmd K / Ctrl K)
+    sections/            home page sections, top to bottom: Hero, Stats, Work (+ BuildLog),
+                         Outcomes (+ Method), Path, Stack, Learning, Contact
+    ui/                  small reusable pieces: Arrow, ProjectCard
+    art/                 the CSS illustrations: HeroArt, ProjectArt
+  pages/                 index (home), work/index (all projects), work/[slug] (case study), 404
+  layouts/Base.astro     head, SEO, JSON-LD, fonts, page transitions, analytics
+  lib/work.ts            loads case studies, links cards to them, marks [placeholders]
+  styles/                tokens.css (colors, type, spacing), global.css, motion.css
+  scripts/
+    main.ts              the one entry point: starts and stops everything below
+    core/                scroll.ts (Lenis smooth scroll, anchor links), inview.ts (reveal helper)
+    ui/                  header.ts, palette.ts, method.ts, toc.ts, copy.ts (interaction)
+    effects/             scroll-motion.ts (lazy-loaded), reveals, counters, cards, hero, magnetic
+public/                  favicon, og.png, robots.txt
+scripts/og.mjs           the OG image generator
+design/                  the original design exports, for reference only (not built)
 ```
-
 ### Copy
 
 | What | File |
@@ -61,6 +70,7 @@ House rule for copy: no em dashes. Use commas, colons, full stops or " - ".
 - The home page shows the first three projects with `featured: true`.
 - `/work/` lists all of them, in the same order.
 - A card links to its case study when one is published (see below), otherwise to `href` if set (for example a Framer portfolio page). With neither, the card is shown without a link.
+- `hidden: true` keeps a project off the site without deleting it (NIVA uses this until it has a summary).
 - `art` picks the CSS thumbnail: `invoice`, `sessions`, `dashboard`, `browser`, `procure`, `launcher`, `phone` or `finance`.
 
 ### Add a real project image
@@ -88,12 +98,12 @@ While `draft: true`, the page is not built at all and is not in the sitemap. `or
 
 ## Motion
 
-Everything is in `src/scripts/`, started by one lifecycle in `motion.ts` (`initMotion()` / `destroyMotion()`), which also re-runs after each page transition.
+Everything is in `src/scripts/`, started by one lifecycle in `main.ts` (`initMotion()` / `destroyMotion()`), which also re-runs after each page transition.
 
 - The hero intro is pure CSS (`styles/motion.css`, `html.intro`) and plays once per browser session.
-- Scroll reveals, counters, cards and the timeline: `reveals.ts`, `counters.ts`, `cards.ts` (one-shot reveals use IntersectionObserver; ScrollTrigger is only used for scrubbed effects).
-- Smooth scroll and anchor links: `scroll-motion.ts`, `scroll.ts` (Lenis).
-- Header, mobile menu, Cmd K / Ctrl K palette, Method stepper, copy email: `header.ts`, `palette.ts`, `method.ts`, `copy.ts`.
+- Scroll reveals, counters, cards and the timeline: `effects/reveals.ts`, `effects/counters.ts`, `effects/cards.ts` (one-shot reveals use IntersectionObserver; ScrollTrigger is only used for scrubbed effects).
+- Smooth scroll and anchor links: `effects/scroll-motion.ts`, `core/scroll.ts` (Lenis).
+- Header, mobile menu, Cmd K / Ctrl K palette, Method stepper, copy email: `ui/header.ts`, `ui/palette.ts`, `ui/method.ts`, `ui/copy.ts`.
 
 With reduced motion turned on in the OS there is no smooth scroll and no animation, and everything is visible immediately. With JavaScript off, every section is visible and every link works. If the motion code ever fails to start within 2 seconds, the page shows everything without animation.
 
@@ -127,7 +137,7 @@ Re-run any time at https://pagespeed.web.dev. Total JavaScript is about 64 KB gz
 
 ## Remaining placeholders
 
-Visible on the live site now:
+Visible on the live site now (NIVA is hidden until it has a summary, see `hidden` in `src/data/projects.ts`):
 
 | File | Line | Placeholder |
 | --- | --- | --- |
@@ -135,21 +145,11 @@ Visible on the live site now:
 | `src/data/experience.ts` | 36 | Elevate Labs: one line on what you designed and one result |
 | `src/data/experience.ts` | 44 | Zidio Development: one line on what you designed and one result |
 | `src/data/certs.ts` | 6 | NodeJS certificate: `[ISSUER]` |
-| `src/data/projects.ts` | 115 | NIVA: one-line summary (also has no year) |
 
-In draft case studies (not public until you set `draft: false`):
+Case studies: all five client case studies are written and published, with no placeholders. Each follows the same eight sections (The short version, Before, The brief and the limits, How it came together, Decisions that shaped it, What shipped, Results, What I'd do next). Facts come from each project's own records; anything not recorded was left out rather than guessed.
 
-| File | Lines | Placeholder |
-| --- | --- | --- |
-| `src/content/work/gst-billing-application.md` | 8, 9 | role, stack |
-| `src/content/work/gst-billing-application.md` | 17, 21, 25, 29, 33, 37 | Problem, My role, Process, Key decisions, Outcome, What I'd do next |
-| `src/content/work/mank-gtms.md` | 8, 9 | role, stack |
-| `src/content/work/mank-gtms.md` | 17, 21, 25, 29, 33, 37 | Problem, My role, Process, Key decisions, Outcome, What I'd do next |
-| `src/content/work/fgz-customer-manager.md` | 8 | role |
-| `src/content/work/fgz-customer-manager.md` | 17, 21, 25, 29, 33, 37 | Problem, My role, Process, Key decisions, Outcome, What I'd do next |
-| `src/content/work/kayora-design-company.md` | 8 | role |
-| `src/content/work/kayora-design-company.md` | 17, 21, 25, 29, 33, 37 | Problem, My role, Process, Key decisions, Outcome, What I'd do next |
-| `src/content/work/mank-game-manager.md` | 8 | role |
-| `src/content/work/mank-game-manager.md` | 17, 21, 25, 29, 33, 37 | Problem, My role, Process, Key decisions, Outcome, What I'd do next |
+## Editing without Claude Code
 
-To find them all again: `git grep -n -E "\[(TODO|Add |ISSUER)" -- src` (or search the project for `[TODO`, `[Add` and `[ISSUER]`).
+`docs/editing-with-claude-chat.pdf` is a step-by-step guide to changing this site from the GitHub website and a normal Claude chat, with no tools installed. `docs/CLAUDE-CONTEXT.md` is the file to paste into a new chat first, so Claude knows how the site is built.
+
+To find placeholders again: `git grep -n -E "\[(TODO|Add |ISSUER)" -- src` (or search the project for `[TODO`, `[Add` and `[ISSUER]`).

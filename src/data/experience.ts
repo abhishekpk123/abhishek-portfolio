@@ -16,8 +16,8 @@ export const experience: Role[] = [
     company: 'Mank Studio',
     title: 'Founder · Freelance Product Designer',
     location: 'Kerala, India · Product design & development',
-    body: 'Run a two-person studio for UI/UX, product design and development, Framer websites and video. Shipped a game launcher, a customer management app and a studio website end to end, then stayed on for SEO.',
-    tags: ['8+ projects', 'India + UAE clients', 'Design + build'],
+    body: 'Run a two-person studio for product design and development, Framer websites and video. So far: four desktop apps for a gaming centre and a kids\' playground, and a website plus two months of SEO for a design company in Abu Dhabi.',
+    tags: ['4 desktop apps', 'India + UAE clients', 'Design + build'],
   },
   {
     num: '02',

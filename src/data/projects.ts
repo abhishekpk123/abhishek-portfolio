@@ -33,45 +33,47 @@ export interface Project {
   imageAlt?: string;
   /** Optional extra link rendered on the thumbnail (for live sites). */
   external?: { href: string; label: string };
+  /** Keeps the project off the site until it is ready, without deleting it. */
+  hidden?: boolean;
 }
 
 const framer = (path: string) => `${links.portfolio.replace(/\/$/, '')}/${path}`;
 
 /** Every project, in display order. The home page shows the `featured` ones. */
-export const projects: Project[] = [
+const projectList: Project[] = [
   {
     slug: 'gst-billing-application',
     title: 'GST Billing Application',
-    client: 'Funtus Play Zone',
+    client: 'Funtus Kids',
     meta: 'DESKTOP APP / BILLING',
     year: '2026',
     summary:
-      'GST billing for Funtus Play Zone, an indoor play area in Bengaluru: CGST and SGST split, HSN and SAC codes, credit notes and refunds, shipped as versioned releases.',
-    chips: ['GST invoicing', 'Versioned releases'],
+      "Counter billing for a kids' play area, built around its own packages: GST invoices, birthday bookings with advances, a cash count at Day Close and a backup every night.",
+    chips: ['0 tax mismatches in testing', '460 unit tests'],
     art: 'invoice',
     featured: true,
   },
   {
     slug: 'mank-gtms',
     title: 'Mank GTMS',
-    client: 'Funtus Play Zone',
-    meta: 'DESKTOP APP / OPERATIONS',
+    client: 'Funtus Kids',
+    meta: 'DESKTOP APP / PLAY TIME',
     year: '2026',
     summary:
-      'A play-session manager for Funtus Play Zone: timed sessions with 10-minute warnings, expiry alarms, PIN-gated money actions and nightly backups. Live since October 2026.',
-    chips: ['Design + build', '4,700+ customers'],
+      "Runs the front desk of a kids' play area: banked play hours on a card, a live timer for every child on the floor, and an alert when time runs out, so every minute played is billed.",
+    chips: ['4,459 customers migrated', 'Live since Oct 2026'],
     art: 'sessions',
     featured: true,
   },
   {
     slug: 'fgz-customer-manager',
     title: 'FGZ Customer Manager',
-    client: 'Freakout Game Zone',
-    meta: 'DESKTOP APP / CRM',
+    client: 'Freakout Gaming Zone',
+    meta: 'DESKTOP APP / CUSTOMERS',
     year: '2026',
     summary:
-      'A customer management app for Freakout Game Zone, a gaming centre. Database, design system and every screen, designed and built in four phases.',
-    chips: ['Design system', 'SQLite'],
+      'An offline card and token app for a gaming centre, with eight years of Excel history moved in. Staff type the tokens a customer takes; the app checks the card, deducts and logs it.',
+    chips: ['In daily use since May 2026', '15 releases since handover'],
     art: 'dashboard',
     featured: true,
   },
@@ -81,8 +83,8 @@ export const projects: Project[] = [
     client: 'Kayora Design Company',
     meta: 'WEBSITE / FRAMER + SEO',
     year: '2026',
-    summary: 'A Framer website for a design studio, from brand research to live site. I now run their SEO.',
-    chips: ['Framer CMS', 'JSON-LD schema'],
+    summary: 'A Framer website for a new design studio in Abu Dhabi, then two months of SEO. Google appearances up 85%, and its pitch deck service moved onto page one.',
+    chips: ['Framer CMS', '+85% Google appearances'],
     art: 'browser',
     external: { href: links.kayora, label: 'Visit kayoradesign.com' },
   },
@@ -100,12 +102,12 @@ export const projects: Project[] = [
   {
     slug: 'mank-game-manager',
     title: 'Mank Game Manager',
-    client: 'Freakout Game Zone',
-    meta: 'DESKTOP APP / GAMING',
+    client: 'Freakout Gaming Zone',
+    meta: 'DESKTOP APP / LAUNCHER',
     year: '2026',
     summary:
-      'A Windows game launcher for Freakout Game Zone, with Cover Flow browsing and self-built, verified auto-updates.',
-    chips: ['Electron + React', '0→1 launch'],
+      "A game launcher for the same gaming centre: a Cover Flow showcase where staff type a game's name and launch it in one click, instead of hunting through desktop icons.",
+    chips: ['3 days to v1.0', 'Shipped remotely'],
     art: 'launcher',
   },
   {
@@ -116,6 +118,8 @@ export const projects: Project[] = [
     chips: ['App design'],
     art: 'phone',
     href: framer('works'),
+    // Hidden until NIVA has a summary. Delete this line to show it.
+    hidden: true,
   },
   {
     slug: 'growbit',
@@ -140,5 +144,8 @@ export const projects: Project[] = [
     href: framer('expense-tracker'),
   },
 ];
+
+/** The projects shown on the site (hidden ones left out). */
+export const projects = projectList.filter((p) => !p.hidden);
 
 export const featuredProjects = projects.filter((p) => p.featured).slice(0, 3);
