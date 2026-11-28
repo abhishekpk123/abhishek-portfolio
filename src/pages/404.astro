@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+---
+
+<Base title="Page not found · abhishek.design" description="This page does not exist. Head back to the portfolio of Abhishek P K." noindex>
+  <section class="section lost" aria-labelledby="lost-title">
+    <div class="container inner">
+      <p class="label">Error 404</p>
+      <h1 id="lost-title" class="title">Lost the<br /><span class="accent">thread.</span></h1>
+      <p class="lead">This page does not exist, or it moved. The work is one click away.</p>
+      <div>
+        <a class="btn btn-primary" href="/" data-magnetic>
+          <span class="btn-label">Back home <Arrow name="arrow-up-right" size={16} class="nudge-diag" /></span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    background-image:
+      linear-gradient(to right, rgba(32, 33, 30, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(32, 33, 30, 0.045) 1px, transparent 1px);
+    background-size: 72px 72px;
+  }
+  .inner {
+    min-height: calc(100svh - 73px - 90px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+  }
+  .lost > .inner {
+    padding-top: clamp(72px, 9vw, 120px);
+    padding-bottom: clamp(72px, 9vw, 120px);
+  }
+  .title {
+    font-size: var(--text-display);
+    font-weight: 550;
+    line-height: 1.02;
+    letter-spacing: -0.075em;
+  }
+  .accent { color: var(--orange); }
+  .lead { font-size: var(--text-lead); color: var(--muted); max-width: 440px; }
+</style>
