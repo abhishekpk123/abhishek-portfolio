@@ -10,8 +10,11 @@ interface Props {
   index: number;
   /** A published case study (/work/<slug>/). Takes priority over project.href. */
   href?: string;
+  /** Title heading level: 3 under a section h2 (home), 2 directly under the page h1 (/work/). */
+  headingLevel?: 2 | 3;
 }
-const { project, index } = Astro.props;
+const { project, index, headingLevel = 3 } = Astro.props;
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
 // Case study first, then an external page (Framer portfolio). With neither, the card is not a link.
 const href = Astro.props.href ?? project.href;
 const external = !!href && /^https?:\/\//.test(href);
@@ -71,7 +74,7 @@ const parts = (text: string) =>
     <span>{project.meta}</span>
     {project.year && <span>{project.year}</span>}
   </div>
-  <h3 class="title" id={titleId} style={titleStyle}>
+  <Heading class="title" id={titleId} style={titleStyle}>
     {
       href ? (
         <a class="stretch" href={href} {...(external ? { target: '_blank', rel: 'noopener' } : {})}>
@@ -81,7 +84,7 @@ const parts = (text: string) =>
         project.title
       )
     }
-  </h3>
+  </Heading>
   <p class="summary">
     {parts(project.summary).map((p) => (p.placeholder ? <span class="placeholder">{p.text}</span> : p.text))}
   </p>
