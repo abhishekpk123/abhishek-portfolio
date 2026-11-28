@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Editing abhishek.design with a Claude chat</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root { --ink:#1b1a17; --muted:#5f5a52; --line:#e3ddd2; --accent:#e4572e; --soft:#f6f2ea; --code:#f1ece3; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 30pt; line-height: 1.05; margin: 0 0 10pt; letter-spacing: -0.5pt; }
+  h2 { font-size: 17pt; margin: 0 0 8pt; padding-top: 2pt; border-top: 2pt solid var(--accent); padding-top: 8pt; }
+  h3 { font-size: 12pt; margin: 14pt 0 4pt; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin: 0 0 3pt; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9pt; background: var(--code); padding: 0 3pt; border-radius: 3pt; }
+  pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.6pt; background: var(--code); padding: 8pt 10pt; border-radius: 5pt; white-space: pre-wrap; margin: 0 0 9pt; line-height: 1.4; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 10pt; font-size: 9.5pt; break-inside: avoid; }
+  th, td { text-align: left; border-bottom: 1pt solid var(--line); padding: 4pt 6pt 4pt 0; vertical-align: top; }
+  th { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.5pt; color: var(--muted); }
+  .section { break-before: page; }
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .kicker { font-size: 9pt; letter-spacing: 1.5pt; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  .lead { font-size: 13pt; color: var(--muted); max-width: 140mm; }
+  .box { background: var(--soft); border-left: 3pt solid var(--accent); padding: 8pt 10pt; border-radius: 4pt; margin: 0 0 10pt; break-inside: avoid; }
+  .box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+  .prompt { border: 1pt solid var(--line); border-radius: 5pt; padding: 8pt 10pt; margin: 0 0 10pt; break-inside: avoid; }
+  .prompt .label { font-size: 8pt; letter-spacing: 1pt; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 4pt; }
+  .prompt pre { margin: 0; background: transparent; padding: 0; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 24pt; margin-bottom: 6pt; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 16pt; height: 16pt; border-radius: 50%; background: var(--accent); color: #fff; font-size: 8.5pt; font-weight: 700; text-align: center; line-height: 16pt; }
+  .toc li { margin-bottom: 2pt; }
+  .muted { color: var(--muted); }
+  .flow { display: flex; gap: 6pt; align-items: stretch; margin: 6pt 0 12pt; }
+  .flow div { flex: 1; background: var(--soft); border-radius: 5pt; padding: 7pt; font-size: 9pt; }
+  .flow b { display: block; font-size: 9.5pt; margin-bottom: 2pt; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<div class="cover">
+  <div>
+    <div class="kicker">abhishek.design · Handbook</div>
+    <h1>Editing your portfolio with a Claude chat</h1>
+    <p class="lead">How to change copy, add projects, write case studies and fix problems on abhishekpk.vercel.app using only the GitHub website and a Claude chat on the Free plan. Nothing to install.</p>
+  </div>
+  <div>
+    <ol class="toc">
+      <li>How the site works</li>
+      <li>One-time setup</li>
+      <li>The edit loop (every change follows it)</li>
+      <li>Which file holds what</li>
+      <li>Recipes: copy, Path, certificates, numbers, links</li>
+      <li>Recipes: projects, images, hiding and showing</li>
+      <li>Recipes: writing and updating case studies</li>
+      <li>Checking a change went live</li>
+      <li>When something breaks, and how to undo</li>
+      <li>Getting the most from the Free plan</li>
+      <li>Rules and checklist</li>
+    </ol>
+    <p class="muted">Prepared 28 November 2026. Repository: github.com/abhishekpk123/abhishek-portfolio · Live: abhishekpk.vercel.app</p>
+  </div>
+</div>
+
+<!-- 1 -->
+<div class="section">
+<h2>1. How the site works</h2>
+<p>Your portfolio is a folder of text files on GitHub. Vercel watches that folder. Whenever a file on the <code>main</code> branch changes, Vercel rebuilds the site and puts it live, usually in one to two minutes.</p>
+<div class="flow">
+  <div><b>1. You change a file</b>on github.com, in the browser</div>
+  <div><b>2. GitHub saves it</b>as a "commit" on the main branch</div>
+  <div><b>3. Vercel builds</b>the site from the files, automatically</div>
+  <div><b>4. It goes live</b>at abhishekpk.vercel.app</div>
+</div>
+<p>Claude's job in this setup is to write or rewrite the file contents for you. Claude on the Free plan cannot open your GitHub or change files itself, so you carry text between the two tabs: copy from GitHub, paste into Claude, copy Claude's answer, paste back into GitHub.</p>
+
+<h3>What you can safely change this way</h3>
+<ul>
+  <li>Any words on the site: headlines, intros, project cards, the Path timeline, certificates, contact text.</li>
+  <li>The home page numbers and the stats band.</li>
+  <li>Projects: add, remove, reorder, feature on the home page, hide, link to a case study or to Framer.</li>
+  <li>Case studies: write new ones, update results, fix facts.</li>
+  <li>Images for projects and case studies.</li>
+</ul>
+<p>Layout, animation and styling live in <code>src/components/</code>, <code>src/scripts/</code> and <code>src/styles/</code>. You can change those too with the same loop, but test them on a branch first (section 8).</p>
+
+<h3>The folder map</h3>
+<pre>src/
+  data/              all the words and numbers on the home page  &lt;- you edit here most
+  content/work/      the case studies, one .md file per project  &lt;- and here
+  components/
+    layout/          Header, Footer, the Ctrl K menu
+    sections/        each home page section: Hero, Stats, Work, Outcomes, Path, ...
+    ui/              small parts: the arrow icon, the project card
+    art/             the drawn illustrations on the hero and cards
+  pages/             the pages: home, /work/, each case study, 404
+  layouts/           the shared page shell (SEO tags, fonts)
+  styles/            colours, type sizes, spacing (tokens.css)
+  scripts/           animation and interaction
+docs/
+  CLAUDE-CONTEXT.md  paste this into every new Claude chat
+README.md            technical notes</pre>
+</div>
+
+<!-- 2 -->
+<div class="section">
+<h2>2. One-time setup</h2>
+<ol class="steps">
+  <li><b>Sign in to GitHub</b> in your browser as <code>abhishekpk123</code>. Open <code>github.com/abhishekpk123/abhishek-portfolio</code> and bookmark it.</li>
+  <li><b>Sign in to Vercel</b> (vercel.com) with the same GitHub account and bookmark the <code>abhishekpk</code> project. You only need it to check builds and to undo.</li>
+  <li><b>Get the context file.</b> In the repository, open <code>docs/CLAUDE-CONTEXT.md</code>, click the <b>Copy raw file</b> button (two overlapping squares, top right of the file), and paste it into a note on your computer called <code>claude-context.txt</code>. Or click the download button next to it and keep the file.</li>
+  <li><b>Give Claude the context.</b>
+    <ul>
+      <li>If your claude.ai sidebar shows <b>Projects</b>, create one called "Portfolio" and add <code>CLAUDE-CONTEXT.md</code> to its knowledge. Start every portfolio chat inside that project.</li>
+      <li>If it doesn't, start each new chat by attaching the file (paperclip) or pasting its text as your first message.</li>
+    </ul>
+  </li>
+  <li><b>Keep this PDF open</b> next to GitHub while you edit. Section 4 tells you which file to open for each kind of change.</li>
+</ol>
+<div class="box">
+  <p><b>Why the context file matters.</b> It tells Claude how the site is built, where things live and your house rules (no em dashes, no invented facts, the case-study format, the apostrophe trap). Without it, Claude guesses, and the guesses break builds.</p>
+</div>
+</div>
+
+<!-- 3 -->
+<div class="section">
+<h2>3. The edit loop</h2>
+<p>Every change, big or small, is the same eight steps.</p>
+<ol class="steps">
+  <li><b>Find the file.</b> Use the table in section 4. On GitHub, click through the folders, for example <code>src</code> → <code>data</code> → <code>site.ts</code>.</li>
+  <li><b>Copy the whole file.</b> Click <b>Copy raw file</b> at the top right of the file view.</li>
+  <li><b>Open a Claude chat</b> with the context file (section 2).</li>
+  <li><b>Ask for the change.</b> Paste the file and say exactly what to change. Use a prompt from sections 5 to 7. Always end with: <i>"Return the complete file in one code block."</i></li>
+  <li><b>Read Claude's answer.</b> Check that only what you asked for changed, that the facts are yours, and that there are no long dashes (—).</li>
+  <li><b>Paste it back.</b> On GitHub, open the same file, click the <b>pencil</b> (Edit this file), press <code>Ctrl A</code> to select everything, then <code>Ctrl V</code> to paste Claude's version.</li>
+  <li><b>Commit.</b> Click <b>Commit changes...</b>, write a short message such as <code>copy: update hero lead</code>, leave <b>Commit directly to the main branch</b> selected, and click <b>Commit changes</b>.</li>
+  <li><b>Check it went live.</b> Wait two minutes, then reload the site. If it didn't change, see section 8.</li>
+</ol>
+<div class="box">
+  <p><b>Small change? Skip Claude.</b> For a typo or a single word, click the pencil, fix it in GitHub's editor and commit. Claude is for rewriting, restructuring and anything where the code shape could break.</p>
+</div>
+<h3>Changing several files at once</h3>
+<p>On the repository page, press the <code>.</code> (full stop) key. GitHub opens <b>github.dev</b>, a full editor in the browser. Edit as many files as you like, then use the Source Control icon on the left: type a message and click <b>Commit &amp; Push</b>. This is one deploy instead of several.</p>
+<h3>Adding a new file</h3>
+<p>Open the folder on GitHub, click <b>Add file</b> → <b>Create new file</b>, type the file name (for example <code>my-new-project.md</code>), paste the content, and commit. For images use <b>Add file</b> → <b>Upload files</b>.</p>
+</div>
+
+<!-- 4 -->
+<div class="section">
+<h2>4. Which file holds what</h2>
+<table>
+  <tr><th>On the site</th><th>File</th><th>Look for</th></tr>
+  <tr><td>Your name, role, email, location, page title and Google description</td><td><code>src/data/site.ts</code></td><td><code>export const site</code></td></tr>
+  <tr><td>LinkedIn, resume and Framer links</td><td><code>src/data/site.ts</code></td><td><code>export const links</code></td></tr>
+  <tr><td>Hero: "Designed. Then shipped.", the lead, the button</td><td><code>src/data/site.ts</code></td><td><code>export const hero</code></td></tr>
+  <tr><td>The three numbers under the hero (4 apps, 4,459, 2 countries)</td><td><code>src/data/site.ts</code></td><td><code>stats</code>, <code>statsCallout</code></td></tr>
+  <tr><td>"Numbers from shipped projects" (six tiles)</td><td><code>src/data/site.ts</code></td><td><code>outcomes</code>, <code>metrics</code></td></tr>
+  <tr><td>Section titles: Work, all-projects page, Method, Path, Stack, Learning, Contact</td><td><code>src/data/site.ts</code></td><td><code>work</code>, <code>allWork</code>, <code>method</code>, <code>path</code>, <code>stackIntro</code>, <code>learning</code>, <code>contact</code></td></tr>
+  <tr><td>Project cards, their order, which three are on the home page</td><td><code>src/data/projects.ts</code></td><td>one <code>{ ... }</code> block per project</td></tr>
+  <tr><td>A case study page</td><td><code>src/content/work/&lt;slug&gt;.md</code></td><td>the file named after the project</td></tr>
+  <tr><td>The six Method steps</td><td><code>src/data/steps.ts</code></td><td><code>num: '01'</code> to <code>'06'</code></td></tr>
+  <tr><td>Path timeline (Mank Studio, Irokob, Elevate Labs, Zidio)</td><td><code>src/data/experience.ts</code></td><td>one block per job</td></tr>
+  <tr><td>Skills and the tools list</td><td><code>src/data/stack.ts</code></td><td><code>skillGroups</code>, <code>tools</code></td></tr>
+  <tr><td>Certificates and education</td><td><code>src/data/certs.ts</code></td><td><code>certs</code>, <code>education</code></td></tr>
+  <tr><td>Social share image (when a link is posted)</td><td><code>public/og.png</code></td><td>replace with a 1200 × 630 PNG</td></tr>
+</table>
+<h3>Case study files</h3>
+<table>
+  <tr><th>Project</th><th>File</th></tr>
+  <tr><td>GST Billing Application</td><td><code>src/content/work/gst-billing-application.md</code></td></tr>
+  <tr><td>Mank GTMS</td><td><code>src/content/work/mank-gtms.md</code></td></tr>
+  <tr><td>FGZ Customer Manager</td><td><code>src/content/work/fgz-customer-manager.md</code></td></tr>
+  <tr><td>Kayora Design Company</td><td><code>src/content/work/kayora-design-company.md</code></td></tr>
+  <tr><td>Mank Game Manager</td><td><code>src/content/work/mank-game-manager.md</code></td></tr>
+</table>
+<div class="box"><p><b>Placeholders.</b> Text in <code>[square brackets]</code> shows on the site in muted italics so you can spot it. Right now: the three earlier jobs in <code>experience.ts</code> and the NodeJS issuer in <code>certs.ts</code>. Fill these first (section 5).</p></div>
+</div>
+
+<!-- 5 -->
+<div class="section">
+<h2>5. Recipes: copy, Path, certificates, numbers, links</h2>
+
+<h3>Rewrite a piece of copy</h3>
+<div class="prompt"><div class="label">Prompt</div><pre>Here is src/data/site.ts. In `hero`, rewrite `lead` so it says [what you want to say].
+Keep it to two short lines, like the current one. Change nothing else.
+Return the complete file in one code block.
+
+[paste the file]</pre></div>
+
+<h3>Fill in a Path job (the placeholders)</h3>
+<p>First write down, in your own words: what you designed there, for whom, and one result. A result can be a launch, a number, or something the team adopted.</p>
+<div class="prompt"><div class="label">Prompt</div><pre>Here is src/data/experience.ts. Replace the [placeholder] body for Irokob Studio
+with two short sentences based only on these notes: [your notes].
+One sentence on what I designed, one on the result. No invented numbers.
+Return the complete file in one code block.
+
+[paste the file]</pre></div>
+
+<h3>Fix the NodeJS certificate issuer</h3>
+<p>This one is small enough to do by hand: open <code>src/data/certs.ts</code>, click the pencil, replace <code>'[ISSUER]'</code> with the issuer in capitals, for example <code>'UDEMY'</code>, and commit.</p>
+
+<h3>Change a home page number</h3>
+<p>Each tile in <code>metrics</code> looks like this:</p>
+<pre>{ value: 62, suffix: ' ms', label: 'slowest bill save in the GST billing app, with three years of bills loaded' },</pre>
+<ul>
+  <li><code>value</code> is the number that counts up. Write it without commas: <code>4459</code>, not <code>4,459</code>. The site adds the commas.</li>
+  <li><code>suffix</code> sits after it: <code>'%'</code>, <code>' ms'</code>, <code>' days'</code>, or <code>''</code> for none.</li>
+  <li><code>label</code> must say where the number comes from. Every tile should trace back to a project record.</li>
+</ul>
+<div class="prompt"><div class="label">Prompt</div><pre>Here is src/data/site.ts. In `metrics`, replace the tile about [old tile]
+with this one: [number], from [project], meaning [what it measures, with date].
+Write the label in the same style as the others. Keep six tiles.
+Return the complete file in one code block.
+
+[paste the file]</pre></div>
+
+<h3>Change a link or your email</h3>
+<p>Open <code>src/data/site.ts</code>, click the pencil, change the address between the quotes in <code>links</code> (or <code>email</code> in <code>site</code>) and commit. When you have a real resume PDF, upload it to the <code>public</code> folder as <code>resume.pdf</code> and set <code>resume: '/resume.pdf'</code>.</p>
+</div>
+
+<!-- 6 -->
+<div class="section">
+<h2>6. Recipes: projects, images, hiding and showing</h2>
+<p>Every project is a block in <code>src/data/projects.ts</code>. The order of the blocks is the order on the site.</p>
+<pre>{
+  slug: 'mank-gtms',                 // short id; matches the case study file name
+  title: 'Mank GTMS',
+  client: 'Funtus Kids',             // leave out for concept work
+  meta: 'DESKTOP APP / PLAY TIME',   // small label on the card, capitals
+  year: '2026',
+  summary: "One or two sentences. Double quotes if it has an apostrophe.",
+  chips: ['4,459 customers migrated', 'Live since Oct 2026'],   // two proof points
+  art: 'sessions',                   // the drawn thumbnail, see below
+  featured: true,                    // on the home page (first three featured)
+  href: 'https://...',               // only when there is no case study here
+  hidden: true,                      // keeps it off the site
+},</pre>
+<p><code>art</code> can be <code>invoice</code>, <code>sessions</code>, <code>dashboard</code>, <code>browser</code>, <code>procure</code>, <code>launcher</code>, <code>phone</code> or <code>finance</code>.</p>
+
+<h3>Reorder, feature or hide</h3>
+<ul>
+  <li><b>Reorder:</b> move the whole block, from <code>{</code> to <code>},</code>, up or down. Ask Claude if you're unsure: <i>"Move the Kayora block so it comes second. Return the complete file."</i></li>
+  <li><b>Home page:</b> the first three blocks with <code>featured: true</code> show on the home page.</li>
+  <li><b>Hide or show:</b> <code>hidden: true</code> keeps a project off the site. NIVA is hidden now. When you have its summary, delete the <code>hidden: true,</code> line and replace the <code>[placeholder]</code> summary.</li>
+</ul>
+
+<h3>Add a new project</h3>
+<div class="prompt"><div class="label">Prompt</div><pre>Here is src/data/projects.ts. Add a new project block after [project name]:
+title [..], client [..], type [..], year [..], it links to [Framer URL or "a case study I will add"].
+Write a one-sentence summary and two proof-point chips from these facts only: [facts].
+Pick the closest `art` value. Return the complete file in one code block.
+
+[paste the file]</pre></div>
+
+<h3>Add a real image to a card</h3>
+<ol class="steps">
+  <li>Make the image 1600 × 1200 px (4:3), PNG or JPG, under 1 MB, with fake data only.</li>
+  <li>Uploads land in the folder you are viewing, so the first time, create the folder: open <code>src</code>, click <b>Add file</b> → <b>Create new file</b>, type <code>assets/work/.keep</code> as the name and commit. After that, open <code>src/assets/work</code>, click <b>Add file</b> → <b>Upload files</b>, drop the image (for example <code>gst-billing.png</code>) and commit.</li>
+  <li>Ask Claude to wire it in:</li>
+</ol>
+<div class="prompt"><div class="label">Prompt</div><pre>Here is src/data/projects.ts. I uploaded src/assets/work/gst-billing.png.
+Import it at the top and set `image` and `imageAlt` on the GST Billing Application block.
+Alt text: [describe what the screenshot shows]. Return the complete file in one code block.
+
+[paste the file]</pre></div>
+<p>For the image at the top of a case study, add two lines to that case study's front matter: <code>cover: ../../assets/work/gst-billing.png</code> and <code>coverAlt: [description]</code>.</p>
+<div class="box"><p><b>Screenshots and clients.</b> Use made-up customers and test business details. Never show real customer names, phone numbers, prices the client hasn't approved, PINs, backup keys or settings screens with tokens. Each project's fact sheet lists which screens are safe.</p></div>
+</div>
+
+<!-- 7 -->
+<div class="section">
+<h2>7. Recipes: writing and updating case studies</h2>
+<p>A case study is a Markdown file in <code>src/content/work/</code>. The top part between the <code>---</code> lines is the facts panel; below it is the story. Every case study uses the same eight sections, so a reader who skims one can skim them all.</p>
+<pre>---
+title: NIVA
+slug: niva
+client: [Client or leave out]
+type: App design / [category]
+year: '2025'
+summary: One or two sentences for the card and Google.
+role: Product design, Mank Studio
+timeline: [Start to end]
+status: [Where it stands today]
+stack: ['Figma', 'Framer']
+chips: ['Proof point one', 'Proof point two']
+draft: false
+order: 6
+---
+
+## The short version
+## Before
+## The brief and the limits
+## How it came together
+## Decisions that shaped it
+### [Decision as a short headline]
+**The call.** What you decided.
+**Why.** The reason, and what it meant for the user or the business.
+## What shipped
+## Results
+## What I'd do next</pre>
+
+<h3>Step 1: gather the facts in the project's own chat</h3>
+<p>Do this in the Claude chat or project where the work happened, so the answers come from real records:</p>
+<div class="prompt"><div class="label">Prompt (in the project's own chat)</div><pre>I'm writing a public portfolio case study for this project. From this project's records only,
+list: my role; the business and the problem before; the brief and constraints; key dates;
+3 decisions with the reason for each; what shipped; every measured result with its date
+and source; what is still open. Mark anything not recorded as "not recorded".
+Leave out customer data, phone numbers, prices, PINs, passwords, keys and tokens.</pre></div>
+
+<h3>Step 2: write it in your portfolio chat</h3>
+<div class="prompt"><div class="label">Prompt (in the portfolio chat, with the context file)</div><pre>Write a case study file for src/content/work/[slug].md using the format in the context file.
+Use only the facts below. Readers are recruiters, design leaders and business owners:
+show the business problem, my decisions and why, and what it changed for the client.
+Don't mention AI tools. Unknown facts become [placeholders]. No em dashes.
+Return the complete file in one code block.
+
+[paste the fact sheet]</pre></div>
+
+<h3>Step 3: publish and link it</h3>
+<ol class="steps">
+  <li>On GitHub, open <code>src/content/work</code>, <b>Add file</b> → <b>Create new file</b>, name it exactly <code>[slug].md</code>, paste, commit.</li>
+  <li>Make sure the project's block in <code>projects.ts</code> has the same <code>slug</code>. Remove its <code>href</code> line so the card links to the new case study, and remove <code>hidden: true</code> if present.</li>
+  <li>Set <code>order</code> in the case study to its position in the list. It sets the "Next project" link.</li>
+</ol>
+<p>To keep a case study offline while you work on it, set <code>draft: true</code>. It won't be built or linked until you change it to <code>false</code>.</p>
+
+<h3>Update results in an existing case study</h3>
+<div class="prompt"><div class="label">Prompt</div><pre>Here is src/content/work/mank-gtms.md. Add this new result to the Results section:
+[the fact, its date and source]. Update `status` in the front matter to [..] if it changed.
+Keep everything else word for word. Return the complete file in one code block.
+
+[paste the file]</pre></div>
+
+<h3>Before you publish: the case-study check</h3>
+<ul>
+  <li>Every number has a date and comes from a record. Nothing rounded up, nothing estimated.</li>
+  <li>The client has agreed to any quote, any business figures and any screenshot.</li>
+  <li>No customer data, prices, security details or the personal relationship with a client.</li>
+  <li>Work done with others is credited honestly ("with my studio co-founder", "a data analyst cleaned the history to my brief").</li>
+</ul>
+</div>
+
+<!-- 8 -->
+<div class="section">
+<h2>8. Checking a change went live</h2>
+<ol class="steps">
+  <li>On the repository's front page, look next to the latest commit message. A yellow dot means Vercel is building, a green tick means it's live, a red cross means the build failed.</li>
+  <li>When it's green, open abhishekpk.vercel.app and press <code>Ctrl Shift R</code> to reload without the cache.</li>
+  <li>Check the page on your phone too. Long words and numbers can wrap differently there.</li>
+</ol>
+
+<h3>Try risky changes on a branch first</h3>
+<p>For layout or styling changes, or a whole new case study you want to see before it's public:</p>
+<ol class="steps">
+  <li>When committing on GitHub, choose <b>Create a new branch for this commit</b> instead of main, and name it, for example <code>try-new-hero</code>.</li>
+  <li>Vercel builds a private preview. Open the commit (click its tick) and follow the Vercel link, or find it in Vercel under Deployments. You must be signed in to Vercel to see previews.</li>
+  <li>Happy with it? GitHub offers <b>Compare &amp; pull request</b>. Create the pull request, then <b>Merge pull request</b>. That puts it on main and live.</li>
+</ol>
+</div>
+
+<!-- 9 -->
+<div class="section">
+<h2>9. When something breaks, and how to undo</h2>
+<p>If a build fails, the live site keeps showing the last good version. Nothing goes down. You just need to fix the file.</p>
+
+<h3>Read the error</h3>
+<ol class="steps">
+  <li>Click the red cross next to the commit, then <b>Details</b> on the Vercel line. Or in Vercel open Deployments and click the one marked Error.</li>
+  <li>Open <b>Build Logs</b> and scroll to the first red lines. They name the file and line number.</li>
+  <li>Paste the error and the file into Claude:</li>
+</ol>
+<div class="prompt"><div class="label">Prompt</div><pre>The site build failed with this error:
+[paste the red lines from the Vercel build log]
+Here is the file it points to. Find the cause, explain it in one line,
+and return the complete fixed file in one code block.
+
+[paste the file]</pre></div>
+
+<h3>The usual causes</h3>
+<table>
+  <tr><th>Error mentions</th><th>Likely cause</th><th>Fix</th></tr>
+  <tr><td><code>Expected "," or "}"</code> in a <code>.ts</code> file</td><td>An apostrophe inside a single-quoted string, like <code>'the client's app'</code></td><td>Wrap that text in double quotes: <code>"the client's app"</code></td></tr>
+  <tr><td>A missing comma or bracket</td><td>A block was pasted without its <code>},</code></td><td>Compare with the block above it</td></tr>
+  <tr><td>Front matter, schema, "expected string"</td><td>A case study field is missing or has the wrong type</td><td>Put <code>year</code> in quotes (<code>'2026'</code>), keep <code>stack</code> and <code>chips</code> as lists in <code>[ ]</code></td></tr>
+  <tr><td>"Could not find" an image</td><td>The file name or folder differs</td><td>Names are case-sensitive: <code>GST.png</code> is not <code>gst.png</code></td></tr>
+</table>
+
+<h3>Undo a change</h3>
+<ul>
+  <li><b>Quickest, from Vercel:</b> open Deployments, find the last version that looked right, open its <b>⋯</b> menu and choose <b>Instant Rollback</b> (or Promote to Production). The site switches back in seconds. Then fix the file on GitHub; the next push replaces the rollback.</li>
+  <li><b>From GitHub:</b> open the file, click <b>History</b>, open the version before your change, click <b>Copy raw file</b>, then edit the current file, paste over it and commit with a message like <code>revert: hero lead</code>.</li>
+</ul>
+</div>
+
+<!-- 10 -->
+<div class="section">
+<h2>10. Getting the most from the Free plan</h2>
+<p>The Free plan has a limit on how much you can send in a few hours. Long files and long chats use it up faster. These habits keep you inside it:</p>
+<ul>
+  <li><b>One task per chat.</b> Start a new chat for each change. Old messages are re-read every time you send a new one.</li>
+  <li><b>Send only the file you need,</b> not the whole repository. For a long case study, paste just the section you want changed and ask for that section back.</li>
+  <li><b>Batch related edits.</b> "Fill all three Path placeholders" in one message beats three chats.</li>
+  <li><b>Do typos yourself</b> in GitHub's editor. Save Claude for writing.</li>
+  <li><b>Write facts down first,</b> in a note, before opening Claude. Thinking out loud in the chat is the most expensive way to write.</li>
+  <li><b>If you hit the limit,</b> the chat tells you when it resets. Your GitHub files are unaffected; pick up from the last commit.</li>
+</ul>
+
+<h3>Asking for "find and replace" instead of the whole file</h3>
+<p>For a file over a few hundred lines, ask:</p>
+<div class="prompt"><div class="label">Prompt</div><pre>Don't return the whole file. Give me the exact lines to find and the exact lines
+to replace them with, in two code blocks.</pre></div>
+<p>Then on GitHub use <code>Ctrl F</code> in the editor to find the lines, select them and paste the replacement.</p>
+</div>
+
+<!-- 11 -->
+<div class="section">
+<h2>11. Rules and checklist</h2>
+<div class="two">
+<div>
+<h3>House rules</h3>
+<ul>
+  <li><b>No em dashes or en dashes.</b> Use commas, colons, full stops or " - ".</li>
+  <li><b>Facts only.</b> No invented numbers, clients, dates, quotes or results. Unknowns go in <code>[brackets]</code>.</li>
+  <li><b>No private data:</b> customer details, phone numbers, unapproved prices, passwords, PINs, keys, tokens.</li>
+  <li><b>Client OK</b> before quotes, screenshots or a client's business figures.</li>
+  <li><b>Credit others honestly</b> when they did part of the work.</li>
+  <li><b>External links</b> open in a new tab (the site handles this for links in project data).</li>
+  <li><b>Plain words.</b> No "seamless", "leverage", "cutting-edge", "elevate".</li>
+</ul>
+</div>
+<div>
+<h3>Before every commit</h3>
+<ul>
+  <li>Only the part I asked for changed.</li>
+  <li>No — or – characters (use <code>Ctrl F</code> to search for them).</li>
+  <li>Apostrophes in <code>.ts</code> files are inside double quotes.</li>
+  <li>Every <code>{</code> still has its <code>},</code>.</li>
+  <li>Numbers match the records.</li>
+  <li>The commit message says what changed: <code>copy: ...</code>, <code>work: ...</code>, <code>fix: ...</code>.</li>
+</ul>
+<h3>After every commit</h3>
+<ul>
+  <li>Green tick on GitHub.</li>
+  <li>Change visible on the live site, desktop and phone.</li>
+</ul>
+</div>
+</div>
+
+<h3>Things still to do on the site</h3>
+<table>
+  <tr><th>What</th><th>Where</th></tr>
+  <tr><td>One line and one result for Irokob Studio, Elevate Labs and Zidio Development</td><td><code>src/data/experience.ts</code></td></tr>
+  <tr><td>Issuer of the NodeJS certificate</td><td><code>src/data/certs.ts</code></td></tr>
+  <tr><td>NIVA summary, then remove <code>hidden: true</code></td><td><code>src/data/projects.ts</code></td></tr>
+  <tr><td>Client OK for Kayora's search figures and, if they agree, their quote from 11 Oct 2026</td><td><code>kayora-design-company.md</code></td></tr>
+  <tr><td>Screenshots with made-up data for each case study</td><td>section 6</td></tr>
+  <tr><td>A real resume PDF</td><td><code>public/resume.pdf</code> and <code>links.resume</code></td></tr>
+  <tr><td>Turn on Web Analytics</td><td>Vercel → project → Analytics → Enable</td></tr>
+</table>
+</div>
+
+</body>
+</html>
