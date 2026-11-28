@@ -9,8 +9,13 @@ import { hero, site } from '../data/site';
     <div class="copy">
       <p class="badge" data-hero-badge>{site.availability}</p>
       <p class="identity" data-hero-identity>{hero.identity[0]}<br />{hero.identity[1]}</p>
+      <!-- Each word sits in a mask so the CSS intro can raise it without JS (6.2). -->
       <h1 id="hero-title" class="display" data-hero-title>
-        {hero.title[0]}<br /><span class="accent">{hero.title[1]}</span>
+        <span class="w" style="--i: 0"><span>{hero.title[0]}</span></span><br /><span class="accent">{
+          hero.title[1].split(' ').map((word, i) => (
+            <>{i > 0 && ' '}<span class="w" style={`--i: ${i + 1}`}><span>{word}</span></span></>
+          ))
+        }</span>
       </h1>
       <p class="lead" data-hero-fade>{hero.lead[0]}<br />{hero.lead[1]}</p>
       <div class="cta" data-hero-fade>
@@ -23,7 +28,7 @@ import { hero, site } from '../data/site';
     <figure class="art" data-hero-art>
       <p class="cap cap-top" data-hero-caption>{hero.captionTop}</p>
       <HeroArt />
-      <figcaption class="cap cap-bottom" data-hero-caption>{hero.captionBottom}</figcaption>
+      <figcaption class="cap cap-bottom" data-hero-caption data-intro-last>{hero.captionBottom}</figcaption>
     </figure>
   </div>
 </section>
@@ -62,6 +67,16 @@ import { hero, site } from '../data/site';
     letter-spacing: -0.075em;
   }
   .accent { color: var(--orange); }
+  /* Word masks. Padding keeps ascenders and descenders unclipped; equal negative
+     margins keep the line box exactly as plain text. */
+  .w {
+    display: inline-block;
+    vertical-align: top;
+    overflow: hidden;
+    padding: 0.12em 0.06em 0.16em;
+    margin: -0.12em -0.06em -0.16em;
+  }
+  .w > span { display: inline-block; }
   .lead {
     font-size: var(--text-lead);
     line-height: 1.6;

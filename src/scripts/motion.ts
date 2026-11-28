@@ -1,25 +1,23 @@
 /**
  * Motion boot. One lifecycle: initMotion() / destroyMotion().
- * Interaction modules (header, palette, method, copy) always run; animation only when motion
- * is allowed. Everything is visible without JS, and a 2s safety timeout in <head> drops the
- * hidden pre-reveal states if this module never boots.
+ *
+ * Loading is staged so no single task blocks the main thread for long:
+ *   1. this entry chunk: GSAP core + interaction (header, palette, copy, method stepper)
+ *   2. scroll-motion chunk: Lenis, ScrollTrigger, reveals, cards, counters, parallax, magnetic
+ *   3. SplitText, fetched in the background and used when a heading scrolls into view
+ * The hero intro is pure CSS and does not wait for any of this.
+ *
+ * Everything is visible without JS, and a 2s safety timeout in <head> drops the hidden
+ * pre-reveal states if this module never boots.
  */
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
 import { CustomEase } from 'gsap/CustomEase';
-import Lenis from 'lenis';
 
-import { initCards } from './cards';
 import { initCopy } from './copy';
-import { initCounters } from './counters';
 import { initHeader } from './header';
-import { initHero } from './hero';
-import { initMagnetic } from './magnetic';
 import { initMethod } from './method';
 import { initPalette } from './palette';
-import { initReveals } from './reveals';
-import { scrollToHash, setLenis } from './scroll';
+import { scrollToHash } from './scroll';
 
 declare global {
   interface Window {
@@ -27,7 +25,7 @@ declare global {
   }
 }
 
-gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
+gsap.registerPlugin(CustomEase);
 CustomEase.create('site-out', '.23,1,.32,1');
 CustomEase.create('site-inout', '.77,0,.175,1');
 
@@ -36,9 +34,8 @@ const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let ctx: gsap.Context | null = null;
 let controller: AbortController | null = null;
-let lenis: Lenis | null = null;
 let cleanups: (() => void)[] = [];
-const tick = (time: number) => lenis?.raf(time * 1000);
+let scrollMotion: Promise<typeof import('./scroll-motion')> | null = null;
 
 /** Runs one module; a failure in one never takes the rest of the page down. */
 function safely<T>(name: string, fn: () => T): T | undefined {
@@ -49,19 +46,6 @@ function safely<T>(name: string, fn: () => T): T | undefined {
     root.classList.add('motion-off');
     return undefined;
   }
-}
-
-function initSmoothScroll(signal: AbortSignal): void {
-  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add(tick);
-  gsap.ticker.lagSmoothing(0);
-  setLenis(lenis);
-
-  // Pause while the palette or mobile menu is open.
-  const onToggle = (e: Event) => ((e as CustomEvent<{ open: boolean }>).detail.open ? lenis?.stop() : lenis?.start());
-  document.addEventListener('menu:toggle', onToggle, { signal });
-  document.addEventListener('palette:toggle', onToggle, { signal });
 }
 
 function initAnchors(signal: AbortSignal): void {
@@ -88,29 +72,29 @@ export function initMotion(): void {
   const still = reduced || root.classList.contains('motion-off');
   controller = new AbortController();
   const { signal } = controller;
+  const add = (fn?: (() => void) | void) => {
+    if (fn) cleanups.push(fn);
+  };
 
-  if (!reduced) safely('lenis', () => initSmoothScroll(signal));
+  // Stage 1: interaction, right away.
   initAnchors(signal);
-
-  const add = (fn?: (() => void) | void) => fn && cleanups.push(fn);
-
-  // Interaction: always on.
   add(safely('header', () => initHeader(reduced, signal)));
   add(safely('palette', () => initPalette(reduced, signal)));
   add(safely('copy', () => initCopy(signal)));
+  add(safely('method', () => initMethod(reduced, signal)));
 
-  // Animation: tracked by one context so destroy reverts every tween, trigger and split.
-  ctx = gsap.context(() => {
-    add(safely('method', () => initMethod(reduced, signal)));
-    add(safely('hero', () => initHero(still)));
-    add(safely('reveals', () => initReveals(still)));
-    add(safely('cards', () => initCards(still, signal)));
-    add(safely('counters', () => initCounters(still)));
-    add(safely('magnetic', () => initMagnetic(reduced, signal)));
-  });
-
-  // Layout settles once webfonts land.
-  void document.fonts.ready.then(() => !signal.aborted && ScrollTrigger.refresh());
+  // Stage 2: scroll motion, in its own chunk and tasks. Tracked by one context for destroy.
+  const context = gsap.context(() => {});
+  ctx = context;
+  scrollMotion ??= import('./scroll-motion');
+  void scrollMotion
+    .then((m) => {
+      if (!signal.aborted) return m.initScrollMotion({ reduced, still, signal, context, add, safely });
+    })
+    .catch((err) => {
+      console.error('[motion] scroll motion failed to load', err);
+      root.classList.add('motion-off');
+    });
 }
 
 export function destroyMotion(): void {
@@ -120,12 +104,6 @@ export function destroyMotion(): void {
   cleanups = [];
   ctx?.revert();
   ctx = null;
-  if (lenis) {
-    gsap.ticker.remove(tick);
-    lenis.destroy();
-    lenis = null;
-    setLenis(null);
-  }
 }
 
 let started = false;

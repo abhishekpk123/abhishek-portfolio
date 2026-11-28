@@ -11,7 +11,7 @@ const href = (h: string) => (home ? h : `/${h}`);
 
 <header class="site-header" data-header>
   <nav aria-label="Primary" class="container bar">
-    <a class="brand" href={home ? '#top' : '/'} aria-label={`${site.wordmark}, home`}>
+    <a class="brand" href={home ? '#top' : '/'}>
       <span class="mark" aria-hidden="true">a.</span>
       <span class="wordmark">{site.wordmark}</span>
     </a>

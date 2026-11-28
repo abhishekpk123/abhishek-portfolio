@@ -1,7 +1,7 @@
 ---
-import '@fontsource-variable/manrope';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
+// Latin subsets only: the copy is English, and every extra @font-face is inlined into each page.
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
 import '../styles/global.css';
 import manropeLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 import Analytics from '@vercel/analytics/astro';
@@ -27,6 +27,9 @@ const {
   home = false,
   noindex = false,
 } = Astro.props;
+
+// Same file as the preload, so the browser reuses the preloaded response.
+const manropeFace = `@font-face{font-family:'Manrope Variable';font-style:normal;font-display:swap;font-weight:200 800;src:url(${manropeLatin}) format('woff2-variations'),url(${manropeLatin}) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`;
 
 const siteUrl = Astro.site ?? new URL(Astro.url.origin);
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
@@ -69,17 +72,36 @@ const jsonLd = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
-      // Motion flags before first paint: .js enables pre-reveal states, .reduced disables them,
-      // .intro-skip skips the hero intro on repeat visits, .motion-off is the 2s safety net.
+      // Motion flags before first paint:
+      // .js enables pre-reveal states, .reduced disables them, .intro runs the CSS hero intro
+      // (first visit per session only), .motion-off is the 2s safety net if motion.ts never boots.
       (function () {
         var d = document.documentElement;
+        var reduced = false;
+        var played = false;
         d.classList.add('js');
         try {
-          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('reduced', 'intro-skip');
+          reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         } catch (e) {}
         try {
-          if (sessionStorage.getItem('intro-played')) d.classList.add('intro-skip');
+          played = !!sessionStorage.getItem('intro-played');
+          sessionStorage.setItem('intro-played', '1');
         } catch (e) {}
+        if (reduced) d.classList.add('reduced');
+        if (reduced || played) {
+          d.classList.add('intro-skip');
+        } else {
+          d.classList.add('intro');
+          var end = function () {
+            d.classList.remove('intro');
+            d.classList.add('intro-skip');
+          };
+          document.addEventListener('animationend', function (e) {
+            var t = e.target;
+            if (t && t.hasAttribute && t.hasAttribute('data-intro-last')) end();
+          });
+          setTimeout(end, 4000);
+        }
         setTimeout(function () {
           if (!window.__motionBooted) d.classList.add('motion-off');
         }, 2000);
@@ -95,6 +117,7 @@ const jsonLd = {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preload" href={manropeLatin} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={manropeFace}></style>
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.wordmark} />
@@ -126,8 +149,12 @@ const jsonLd = {
     <Analytics />
     <SpeedInsights />
     <script>
-      import { start } from '../scripts/motion';
-      start();
+      // Load motion after the first frame is painted, so it never competes with first paint.
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          void import('../scripts/motion').then((m) => m.start());
+        }, 0);
+      });
     </script>
   </body>
 </html>

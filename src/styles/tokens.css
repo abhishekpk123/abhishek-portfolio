@@ -10,6 +10,7 @@
   --ink-hover: #34352f;   /* primary button hover */
   --orange: #ed542b;      /* accent, large use only */
   --orange-tint: #f8d6c8;
+  --orange-deep: #e44f29; /* large orange text on --surface (3.1:1) */
   --accent-text: #b53e20; /* small accent text (AA on paper) */
   --success: #527245;     /* availability dot */
 

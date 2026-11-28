@@ -9,5 +9,6 @@ export default defineConfig({
   trailingSlash: 'ignore',
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   integrations: [sitemap()],
-  build: { inlineStylesheets: 'auto' },
+  // Inline CSS (about 4 KB gzipped) so first paint never waits on a stylesheet request.
+  build: { inlineStylesheets: 'always' },
 });

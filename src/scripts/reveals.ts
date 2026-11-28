@@ -1,8 +1,16 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
+import type { SplitText as SplitTextType } from 'gsap/SplitText';
 
 const LINES_OPTS = { type: 'lines', mask: 'lines', linesClass: 'line', aria: 'none' } as const;
+
+/** SplitText is only needed once a heading scrolls into view, so it loads as its own chunk. */
+let splitTextModule: Promise<typeof SplitTextType> | null = null;
+const loadSplitText = () =>
+  (splitTextModule ??= import('gsap/SplitText').then(({ SplitText }) => {
+    gsap.registerPlugin(SplitText);
+    return SplitText;
+  }));
 
 /** Splits a mono label into per-character spans, keeping one readable copy for screen readers. */
 function splitChars(el: HTMLElement): { chars: HTMLElement[]; revert: () => void } {
@@ -24,39 +32,46 @@ function splitChars(el: HTMLElement): { chars: HTMLElement[]; revert: () => void
   return { chars, revert: () => (el.innerHTML = original) };
 }
 
-/** 6.3 Scroll reveals and 6.10 Path timeline. Returns a cleanup for DOM changes GSAP cannot revert. */
+/**
+ * 6.3 Scroll reveals and 6.10 Path timeline.
+ * Text is split lazily, when it scrolls into view, so boot does no line measuring at all.
+ * Returns a cleanup for the DOM changes the GSAP context cannot revert.
+ */
 export function initReveals(reduced: boolean): () => void {
-  const cleanups: (() => void)[] = [];
   if (reduced) return () => {};
+  let alive = true;
+  const cleanups: (() => void)[] = [];
+  const onEnter = (trigger: Element, start: string, fn: () => void) =>
+    ScrollTrigger.create({ trigger, start, once: true, onEnter: fn });
+  /** Runs fn with SplitText once it has loaded (instantly after the first time). */
+  const withSplit = (fn: (ST: typeof SplitTextType) => void) =>
+    void loadSplitText().then((ST) => alive && fn(ST));
 
-  // Headings: masked line reveal. autoSplit re-splits on resize and keeps the animation progress.
+  // Warm the chunk while the browser is idle so the first heading does not wait on the network.
+  const idle = (window as { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+  if (idle) idle(() => void loadSplitText());
+  else setTimeout(() => void loadSplitText(), 1500);
+
+  // Headings: masked line reveal. autoSplit re-splits on resize (debounced) and keeps progress.
   gsap.utils.toArray<HTMLElement>('[data-reveal="lines"]').forEach((el) => {
-    gsap.set(el, { opacity: 1 });
-    SplitText.create(el, {
-      ...LINES_OPTS,
-      autoSplit: true,
-      onSplit: (self) =>
-        gsap.from(self.lines, {
-          yPercent: 105,
-          duration: 0.9,
-          stagger: 0.08,
-          ease: 'site-out',
-          scrollTrigger: { trigger: el, start: 'top 85%', once: true },
-        }),
-    });
+    onEnter(el, 'top 85%', () => withSplit((SplitText) => {
+      gsap.set(el, { opacity: 1 });
+      const split = SplitText.create(el, {
+        ...LINES_OPTS,
+        autoSplit: true,
+        onSplit: (self) => gsap.from(self.lines, { yPercent: 105, duration: 0.9, stagger: 0.08, ease: 'site-out' }),
+      });
+      cleanups.push(() => split.revert());
+    }));
   });
 
   // Mono labels: quick type-on.
   gsap.utils.toArray<HTMLElement>('[data-reveal="type"]').forEach((el) => {
-    const { chars, revert } = splitChars(el);
-    cleanups.push(revert);
-    gsap.set(el, { opacity: 1 });
-    gsap.from(chars, {
-      opacity: 0,
-      duration: 0.25,
-      stagger: 0.012,
-      ease: 'none',
-      scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+    onEnter(el, 'top 90%', () => {
+      const { chars, revert } = splitChars(el);
+      cleanups.push(revert);
+      gsap.set(el, { opacity: 1 });
+      gsap.from(chars, { opacity: 0, duration: 0.25, stagger: 0.012, ease: 'none' });
     });
   });
 
@@ -80,20 +95,10 @@ export function initReveals(reduced: boolean): () => void {
 
   // Rules: metric top lines and section borders draw from the left.
   gsap.utils.toArray<HTMLElement>('[data-reveal="rule"]').forEach((el) => {
-    gsap.fromTo(el, { scaleX: 0 }, {
-      scaleX: 1,
-      duration: 1,
-      ease: 'site-out',
-      scrollTrigger: { trigger: el, start: 'top 92%', once: true },
-    });
+    onEnter(el, 'top 92%', () => gsap.fromTo(el, { scaleX: 0 }, { scaleX: 1, duration: 1, ease: 'site-out' }));
   });
   gsap.utils.toArray<HTMLElement>('.section').forEach((sec) => {
-    gsap.fromTo(sec, { '--rule': 0 }, {
-      '--rule': 1,
-      duration: 1,
-      ease: 'site-out',
-      scrollTrigger: { trigger: sec, start: 'bottom 96%', once: true },
-    });
+    onEnter(sec, 'bottom 96%', () => gsap.fromTo(sec, { '--rule': 0 }, { '--rule': 1, duration: 1, ease: 'site-out' }));
   });
 
   // 6.10 Path timeline: spine draws with scroll; each row cascades meta, title, details, tags.
@@ -108,21 +113,24 @@ export function initReveals(reduced: boolean): () => void {
       });
     }
     timeline.querySelectorAll<HTMLElement>('[data-timeline-row]').forEach((row) => {
-      const title = row.querySelector<HTMLElement>('[data-row-title]');
-      const tl = gsap.timeline({
-        defaults: { ease: 'site-out' },
-        scrollTrigger: { trigger: row, start: 'top 82%', once: true },
-      });
-      tl.fromTo(row.querySelectorAll('[data-row-meta]'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5 });
-      if (title) {
-        const split = SplitText.create(title, LINES_OPTS);
-        tl.set(title, { opacity: 1 }, 0.1);
-        tl.from(split.lines, { yPercent: 105, duration: 0.8, stagger: 0.08 }, 0.1);
-      }
-      tl.fromTo(row.querySelectorAll('[data-row-fade]'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.06 }, 0.3);
-      tl.fromTo(row.querySelectorAll('[data-row-tags] > li'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.05 }, 0.5);
+      onEnter(row, 'top 82%', () => withSplit((SplitText) => {
+        const tl = gsap.timeline({ defaults: { ease: 'site-out' } });
+        tl.fromTo(row.querySelectorAll('[data-row-meta]'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5 });
+        const title = row.querySelector<HTMLElement>('[data-row-title]');
+        if (title) {
+          const split = SplitText.create(title, LINES_OPTS);
+          cleanups.push(() => split.revert());
+          tl.set(title, { opacity: 1 }, 0.1);
+          tl.from(split.lines, { yPercent: 105, duration: 0.8, stagger: 0.08 }, 0.1);
+        }
+        tl.fromTo(row.querySelectorAll('[data-row-fade]'), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.06 }, 0.3);
+        tl.fromTo(row.querySelectorAll('[data-row-tags] > li'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.05 }, 0.5);
+      }));
     });
   }
 
-  return () => cleanups.forEach((fn) => fn());
+  return () => {
+    alive = false;
+    cleanups.forEach((fn) => fn());
+  };
 }
