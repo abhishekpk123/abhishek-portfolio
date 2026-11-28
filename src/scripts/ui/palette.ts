@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { navigate } from 'astro:transitions/client';
 import { announce, copyText } from './copy';
-import { scrollToHash } from './scroll';
+import { scrollToHash } from '../core/scroll';
 
 /**
  * 6.11 Command palette on a native modal <dialog> (focus is trapped by the browser).

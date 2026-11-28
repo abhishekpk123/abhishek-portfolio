@@ -33,12 +33,14 @@ export interface Project {
   imageAlt?: string;
   /** Optional extra link rendered on the thumbnail (for live sites). */
   external?: { href: string; label: string };
+  /** Keeps the project off the site until it is ready, without deleting it. */
+  hidden?: boolean;
 }
 
 const framer = (path: string) => `${links.portfolio.replace(/\/$/, '')}/${path}`;
 
 /** Every project, in display order. The home page shows the `featured` ones. */
-export const projects: Project[] = [
+const projectList: Project[] = [
   {
     slug: 'gst-billing-application',
     title: 'GST Billing Application',
@@ -46,8 +48,8 @@ export const projects: Project[] = [
     meta: 'DESKTOP APP / BILLING',
     year: '2026',
     summary:
-      'Counter billing to replace PetPooja at a Bengaluru playground: GST invoices and credit notes, a cash count at Day Close, and an encrypted backup every night.',
-    chips: ['GST invoicing', 'Brief to v1.3.2 in a month'],
+      "Counter billing for a kids' play area, built around its own packages: GST invoices, birthday bookings with advances, a cash count at Day Close and a backup every night.",
+    chips: ['0 tax mismatches in testing', '460 unit tests'],
     art: 'invoice',
     featured: true,
   },
@@ -58,7 +60,7 @@ export const projects: Project[] = [
     meta: 'DESKTOP APP / PLAY TIME',
     year: '2026',
     summary:
-      'Runs the front desk of an indoor playground: banked play hours on an NFC card, a live timer for every child on the floor, and an alarm when time runs out.',
+      "Runs the front desk of a kids' play area: banked play hours on a card, a live timer for every child on the floor, and an alert when time runs out, so every minute played is billed.",
     chips: ['4,459 customers migrated', 'Live since Oct 2026'],
     art: 'sessions',
     featured: true,
@@ -70,8 +72,8 @@ export const projects: Project[] = [
     meta: 'DESKTOP APP / CUSTOMERS',
     year: '2026',
     summary:
-      'An offline card and token app for a gaming centre in Kerala. Staff type how many tokens a customer takes; the app checks the card, deducts them and logs it.',
-    chips: ['Offline by design', '33 test cases passed'],
+      'An offline card and token app for a gaming centre, with eight years of Excel history moved in. Staff type the tokens a customer takes; the app checks the card, deducts and logs it.',
+    chips: ['In daily use since May 2026', '15 releases since handover'],
     art: 'dashboard',
     featured: true,
   },
@@ -81,7 +83,7 @@ export const projects: Project[] = [
     client: 'Kayora Design Company',
     meta: 'WEBSITE / FRAMER + SEO',
     year: '2026',
-    summary: 'A Framer website for a design studio in Abu Dhabi, then two months of SEO with plain monthly reports. Google appearances up 85% in month two.',
+    summary: 'A Framer website for a new design studio in Abu Dhabi, then two months of SEO. Google appearances up 85%, and its pitch deck service moved onto page one.',
     chips: ['Framer CMS', '+85% Google appearances'],
     art: 'browser',
     external: { href: links.kayora, label: 'Visit kayoradesign.com' },
@@ -104,8 +106,8 @@ export const projects: Project[] = [
     meta: 'DESKTOP APP / LAUNCHER',
     year: '2026',
     summary:
-      "A game launcher for the same gaming centre. Staff type a game's name and launch it in one click, instead of hunting through desktop icons.",
-    chips: ['Self-built updater', 'Shipped remotely'],
+      "A game launcher for the same gaming centre: a Cover Flow showcase where staff type a game's name and launch it in one click, instead of hunting through desktop icons.",
+    chips: ['3 days to v1.0', 'Shipped remotely'],
     art: 'launcher',
   },
   {
@@ -116,6 +118,8 @@ export const projects: Project[] = [
     chips: ['App design'],
     art: 'phone',
     href: framer('works'),
+    // Hidden until NIVA has a summary. Delete this line to show it.
+    hidden: true,
   },
   {
     slug: 'growbit',
@@ -140,5 +144,8 @@ export const projects: Project[] = [
     href: framer('expense-tracker'),
   },
 ];
+
+/** The projects shown on the site (hidden ones left out). */
+export const projects = projectList.filter((p) => !p.hidden);
 
 export const featuredProjects = projects.filter((p) => p.featured).slice(0, 3);

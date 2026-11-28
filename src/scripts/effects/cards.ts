@@ -1,5 +1,5 @@
 import { gsap } from 'gsap';
-import { onceInView } from './inview';
+import { onceInView } from '../core/inview';
 
 /**
  * 6.7 Project cards.

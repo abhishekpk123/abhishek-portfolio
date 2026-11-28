@@ -4,83 +4,88 @@ slug: gst-billing-application
 client: Funtus Kids
 type: Desktop app / Billing
 year: '2026'
-summary: A counter billing app to replace PetPooja at the same Bengaluru playground. GST invoices and credit notes, a cash count at Day Close, and an encrypted backup every night that only the owner can open.
-role: Product design and development, Mank Studio
-timeline: 28 Oct to 27 Nov 2026
-status: Delivered as v1.3.2. Goes live once the shop's CA signs off the tax rules
+summary: A counter billing app for a kids' play area, replacing restaurant billing software. GST invoices and credit notes, birthday bookings with advances, a cash count at Day Close and an encrypted backup every night.
+role: Product design and build, Mank Studio
+timeline: 28 Oct to 26 Nov 2026, v1.0 to v1.3.2
+status: v1.3.2 ready. Goes live once the shop's CA confirms the tax rules
 stack: ['Electron', 'React', 'TypeScript', 'SQLite']
-chips: ['GST invoicing', 'Built on the GTMS base']
+chips: ['0 tax mismatches in testing', '460 unit tests']
 draft: false
 order: 1
 ---
 
 ## The short version
 
-- **The problem:** the playground billed at the counter in PetPooja, a restaurant billing system, and the accountant rebuilt the GST figures by hand every month.
-- **What I did:** designed and built a billing app for that one counter, on the same PC and the same foundations as Mank GTMS, with GST rules, Day Close and backups built in from the first version.
-- **Where it is now:** delivered as v1.3.2 on 27 November 2026, a month after the brief. Real bills start once the shop's CA confirms the tax rules.
+- **The business:** the same play area that runs Mank GTMS sells play packages, memberships and birthday parties over one counter. Every rupee of that is billed there.
+- **The problem:** the counter billed in software made for restaurants. The shop wanted billing built around its own packages, with GST figures its chartered accountant can use as they are.
+- **What I did:** designed and built a billing app for that counter, on the same PC as GTMS, with GST rules, Day Close, reports and backups in the first version.
+- **Where it is now:** v1.3.2, after eight releases in four days of client trial. Real bills start once the shop's CA confirms the tax rules.
 
 ## Before
 
-Funtus Kids already ran Mank GTMS for play time. Money was a separate story: the counter billed in PetPooja, a billing system built for restaurants, and the monthly figures went to the shop's CA to turn into GST returns.
-
-The owner wanted billing built around the shop's own packages (play time, memberships and birthday parties), GST figures the CA could use as they are, and the same nightly backups GTMS already had.
+Funtus Kids already ran Mank GTMS for play time. Money was separate: the counter billed in a restaurant billing product, and the monthly figures went to the shop's CA for the GST returns. A restaurant system knows tables and dishes. It does not know a two-hour play pass, a membership with a child's name on it, or a birthday party paid in instalments.
 
 ## The brief and the limits
 
-The PRD set the bar in one sentence: the shop bills only in Funtus Billing, every bill is GST-correct and backed up the same day, and the CA gets his monthly figures without retyping anything. Around that:
+The requirements set the bar in one sentence: the shop bills only in this app, every bill is GST-correct and backed up the same day, and the CA gets the monthly figures without retyping anything. Around that:
 
 - **A fast counter.** The target is a walk-in bill in three taps and under ten seconds, from the keyboard or by touch.
 - **Tax that reconciles.** The monthly GST summary has to match the invoice register to the paisa.
-- **One shop PC, next to GTMS.** Same machine, same Windows user, no clash between the two apps.
-- **A path to the cloud later.** Version two moves to a server, so the business logic cannot be tied to the desktop.
+- **One shop PC, next to GTMS.** Same machine, separate data, no clash between the two apps.
+- **Ready for the cloud later.** The business logic cannot be tied to the desktop.
 
 ## How it came together
 
-I started from what was already proven at this shop. Mank GTMS had been live at the counter since 23 October, with a signed installer, an in-app updater and nightly backups that worked. Funtus Billing reuses that foundation instead of rebuilding it, so the first month went into billing itself.
+I started from what was already proven at this shop. GTMS had been live at the counter since 23 October with an in-app updater, nightly backups and release rules that worked. The billing app reuses those foundations and has its own design and its own sign-in, so the month went into billing itself.
 
-The PRD and a numbered decision log came first, as with GTMS. The screens use shadcn/ui as the design system instead of a custom Figma library: the brief was about tax correctness and counter speed, and a proven component set let the design time go into the counter screen and the reports. Releases went to the client as they were ready, from the first build to v1.3.2 a month after the brief.
+The work ran in gated phases, each one tested before the next started: foundations, the money core, the counter, admin, reports and Day Close, backup, then testing and hardening. On 22 November the client set a deadline of 27 November, and v1.0 shipped on 23 November.
+
+The trial that followed was the most useful week of the project. The client's feedback went straight into releases the same week: choosing who billed on every bill, a card number field, a counter layout closer to the screen staff already knew, and a daily Excel report. That is eight releases, v1.0 to v1.3.2, between 23 and 26 November.
 
 ## Decisions that shaped it
 
 ### The screen never decides the money
 
-**The call.** The counter screen sends only what staff picked: package ids, quantities and payment amounts. Prices, tax and totals are worked out by plain TypeScript code underneath, which has no desktop code in it and is unit-tested on its own.
+**The call.** The counter screen sends only what staff picked: packages, quantities and payment amounts. Prices, tax and totals are worked out underneath by separate, unit-tested code with no screen code in it.
 
-**Why.** A bill that the interface can alter is a bill the CA cannot trust. Keeping the money logic separate also means the cloud version can reuse the same code behind web routes.
+**Why.** A bill the interface can alter is a bill the CA cannot trust. Keeping the money logic on its own also means the cloud version can reuse it as it is.
 
-### Built for a shared counter
+### A name on every bill
 
-**The call.** The Admin decides what the counter login may do, from discounts to credit notes, and every action lands in an audit log. On top of that, the person taking the money picks their name from chips under the total before every bill, and that name prints on the receipt.
+**The call.** The person taking the money taps their name under the total before every bill, and that name prints on the receipt. The admin decides what the counter may do, from discounts to credit notes, and every action lands in an audit log.
 
-**Why.** The counter shares one login during a shift, so the login alone cannot say who billed. A name on every bill, one tap away, keeps the record honest without slowing the queue.
-
-### Backups only the owner can open
-
-**The call.** Every Day Close, every night at 10:45 PM and before every update, the app makes an encrypted backup and sends it to a private Telegram channel the client owns. The key is shown once, on paper, and never stored anywhere I can reach.
-
-**Why.** Billing data is the record the business files taxes from. Off the PC every night protects it from a dead drive; a key nobody else holds protects it from everyone else, including us.
+**Why.** The counter shares one sign-in during a shift, so the sign-in alone cannot say who billed. One tap per bill keeps the record honest without slowing the queue, and the owner can see who sold what.
 
 ### The amount payable is the biggest thing on screen
 
 **The call.** Item tiles and payment buttons are at least 48 px tall, the amount payable is the largest number on the counter screen, and everything has a keyboard path: F3 to search, F7 to save and print, F8 to hold a bill.
 
-**Why.** Counter staff alternate between a mouse, a touch screen and a queue. The number they say out loud should be the one they find first.
+**Why.** Counter staff switch between a mouse, a touch screen and a queue. The number they say out loud should be the one they find first.
+
+### Backups only the owner can open
+
+**The call.** At every Day Close, every night and before every update, the app makes an encrypted backup and sends it off the PC. The key is shown once, at setup, for the owner to keep.
+
+**Why.** Billing data is what the business files its taxes from. A copy off the PC every night protects it from a dead drive; a key only the owner holds protects it from everyone else.
 
 ## What shipped
 
-- **Counter billing:** packages by category, split payments across cash, UPI, card and other, hold and resume, receipts on 58 mm or 80 mm thermal printers.
-- **Corrections:** cancel with a reason before the day closes, credit notes for full or partial refunds after it.
-- **Memberships and birthday bookings:** membership sales with child names and validity, and birthday parties with advances, part payments and a booking slip, each payment with its own tax invoice.
-- **Day Close:** a cash count by notes and coins against the expected cash, then a printed slip, a backup and a daily Excel report to the owner's channel.
-- **Reports:** sales and GST summaries for any range, exported to Excel or PDF for the CA.
-- **Updates:** checked at start and every six hours, refused while a bill is open in the cart.
+- **Counter billing:** packages by category, split payments across cash, UPI and card, hold and resume, receipts on 58 mm or 80 mm thermal printers.
+- **Birthday bookings and memberships:** parties with advances and part payments and a booking slip, membership sales with child names and validity, each payment with its own tax invoice.
+- **Corrections done properly:** cancel with a reason before the day closes, credit notes for full or partial refunds after it.
+- **Day Close:** a cash count by notes and coins against the expected cash, a printed slip, a backup and a daily Excel report for the owner.
+- **Reports:** sales and GST summaries for any period, exported to Excel or PDF for the CA.
+- **Updates:** checked at start and every six hours, and never while a bill is open.
 
 ## Results
 
-- **Brief to v1.3.2 in one month,** 28 October to 27 November 2026, on top of the GTMS foundation.
-- **Every tax rule written down for the CA to confirm** before the first real bill: rounding, the CGST and SGST split, SAC and HSN codes, tax on advances and the place of supply. Go-live is the shop's call once those are signed off.
+All figures are from testing on test data. The app is not yet billing at the shop.
+
+- **0 disagreements** when 205 million line amounts were checked against an independent tax calculation.
+- **62 ms** for the slowest bill save with three years of bills loaded (165,011 of them), against a target of one second. The slowest report or export took 1.4 seconds, against a target of three.
+- **460 unit tests** and an 84-step release check, all passing on v1.3.2.
+- **Eight releases in four days,** v1.0 to v1.3.2, with the client's trial feedback shipped in the v1.3 releases.
 
 ## What I'd do next
 
-Import the shop's PetPooja history so the reports go back further than go-live, link a membership sale here to the recharge in GTMS, and then move the same core to a server for version two.
+Go live once the CA signs off the tax rules, then import the shop's old sales history so reports reach back before go-live. After that, link a membership sold here to the hours it adds in GTMS, so staff enter it once.

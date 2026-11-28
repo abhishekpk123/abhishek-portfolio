@@ -34,8 +34,8 @@ export const steps: Step[] = [
   {
     num: '05',
     title: 'Build',
-    body: 'I build it in phases with Claude Code, against the PRD. Each phase ends with tests on a throwaway database, never on the client\'s real data.',
-    chips: ['Electron + React', 'Claude Code', 'Phase tests'],
+    body: 'I build it in phases against the PRD, using AI tools to move faster, and I test every phase myself on a throwaway database, never on the client\'s real data.',
+    chips: ['Electron + React', 'AI-accelerated', 'Phase tests'],
   },
   {
     num: '06',

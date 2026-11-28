@@ -7,9 +7,9 @@ import manropeLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-
 import { ClientRouter } from 'astro:transitions';
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import CommandPalette from '../components/CommandPalette.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import CommandPalette from '../components/layout/CommandPalette.astro';
 import { site, links } from '../data/site';
 
 interface Props {
@@ -177,7 +177,7 @@ const jsonLd = {
       // Load motion after the first frame is painted, so it never competes with first paint.
       requestAnimationFrame(() => {
         setTimeout(() => {
-          void import('../scripts/motion').then((m) => m.start());
+          void import('../scripts/main').then((m) => m.start());
         }, 0);
       });
     </script>

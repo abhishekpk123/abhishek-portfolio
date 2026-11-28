@@ -37,7 +37,7 @@ export const hero = {
 
 /** Stats band. `value` is counted, `suffix` stays static. */
 export const stats = [
-  { value: 4, suffix: '', label: ['Desktop apps', 'shipped to clients'] },
+  { value: 4, suffix: '', label: ['Desktop apps', 'built for clients'] },
   { value: 4459, suffix: '', label: ['Customer records', 'moved off Excel'] },
   { value: 2, suffix: '', label: ['Countries:', 'India & UAE'] },
 ] as const;
@@ -55,11 +55,11 @@ export const outcomes = {
 
 /** Outcome metric tiles. Each one must trace back to a project's records. */
 export const metrics = [
-  { value: 4459, suffix: '', label: 'customer records moved from three Excel workbooks into Mank GTMS' },
-  { value: 52, suffix: '', label: 'live play sessions timed at once in testing, on one front-desk PC' },
-  { value: 6, suffix: '', label: 'releases of Mank GTMS in its first five weeks, all through its own updater' },
+  { value: 4459, suffix: '', label: 'customer records moved from three Excel workbooks into Mank GTMS, live at the counter' },
+  { value: 62, suffix: ' ms', label: 'slowest bill save in the GST billing app, with three years of bills loaded' },
+  { value: 3, suffix: ' days', label: 'from approved requirements to v1.0 of Mank Game Manager, delivered remotely' },
+  { value: 15, suffix: '', label: 'releases of FGZ Customer Manager since handover, most installed by the client in the app' },
   { value: 293, suffix: '', label: 'product decisions written down and numbered while building Mank GTMS' },
-  { value: 33, suffix: '', label: 'test cases passed before FGZ Customer Manager reached the counter' },
   { value: 85, suffix: '%', label: 'more Google appearances for Kayora in the second month of SEO' },
 ] as const;
 
@@ -67,7 +67,7 @@ export const work = {
   label: 'Selected work',
   labelAside: 'Recent client work',
   title: ['Built for the', 'front counter.'],
-  footnote: 'All three run on a single shop PC, offline first, used by staff with a queue in front of them.',
+  footnote: 'All three are built for a single shop PC, offline first, for staff with a queue in front of them.',
   allProjects: 'See all projects',
   buildLog: {
     title: 'Every project',

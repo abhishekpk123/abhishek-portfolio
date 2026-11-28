@@ -11,7 +11,7 @@ import { initCounters } from './counters';
 import { initHero } from './hero';
 import { initMagnetic } from './magnetic';
 import { initReveals } from './reveals';
-import { setLenis } from './scroll';
+import { setLenis } from '../core/scroll';
 
 gsap.registerPlugin(ScrollTrigger);
 // The page has no images that change layout after load; we refresh after webfonts instead.

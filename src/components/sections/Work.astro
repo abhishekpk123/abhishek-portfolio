@@ -1,9 +1,9 @@
 ---
-import Arrow from './Arrow.astro';
+import Arrow from '../ui/Arrow.astro';
 import BuildLog from './BuildLog.astro';
-import ProjectCard from './ProjectCard.astro';
-import { featuredProjects } from '../data/projects';
-import { work } from '../data/site';
+import ProjectCard from '../ui/ProjectCard.astro';
+import { featuredProjects } from '../../data/projects';
+import { work } from '../../data/site';
 
 interface Props {
   /** slug -> href for case studies that are published. */
