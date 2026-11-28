@@ -116,7 +116,14 @@ Check deploys with `npx vercel ls` or in the Vercel dashboard. Web Analytics and
 
 ## Quality bar
 
-Measured on the production URL with PageSpeed Insights (Lighthouse 13): Performance, Accessibility, Best Practices and SEO all 100 on mobile and desktop; mobile LCP 0.9 s, CLS 0, TBT 0 ms. Total JavaScript is about 64 KB gzipped, loaded after first paint.
+Measured on the production URL with PageSpeed Insights (Lighthouse 13.6), Performance / Accessibility / Best Practices / SEO:
+
+| Page | Mobile | Desktop | Mobile LCP, TBT, CLS |
+| --- | --- | --- | --- |
+| `/work/` (28 Nov 2026, current build) | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 1.5 s, 0 ms, 0 |
+| `/` (28 Nov 2026, before page transitions and the new project list) | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 0.9 s, 0 ms, 0 |
+
+Re-run any time at https://pagespeed.web.dev. Total JavaScript is about 64 KB gzipped, loaded after first paint.
 
 ## Remaining placeholders
 
