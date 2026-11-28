@@ -10,11 +10,11 @@ const { art } = Astro.props;
 {
   art === 'launcher' && (
     <div class="art launcher" aria-hidden="true" data-art="launcher">
-      <div class="tile t1" data-tilt="40" />
-      <div class="tile t2" data-tilt="30" />
-      <div class="tile t3" data-tilt="0" />
-      <div class="tile t4" data-tilt="-30" />
-      <div class="tile t5" data-tilt="-40" />
+      <div class="tile t1" />
+      <div class="tile t2" />
+      <div class="tile t3" />
+      <div class="tile t4" />
+      <div class="tile t5" />
     </div>
   )
 }
@@ -36,7 +36,7 @@ const { art } = Astro.props;
         </div>
         <div class="bars">
           {[35, 55, 45, 80, 60, 70].map((h, i) => (
-            <div class:list={['bar', { on: i === 3 }]} style={`height: ${h}%`} data-bar />
+            <div class:list={['bar', { on: i === 3 }]} style={`height: ${h}%; --i: ${i}`} />
           ))}
         </div>
       </div>
@@ -83,11 +83,12 @@ const { art } = Astro.props;
   .tile {
     aspect-ratio: 3 / 4;
     border-radius: 3px;
-    transform: perspective(300px) rotateY(var(--tilt, 0deg));
+    /* --px (-1..1) comes from the card's pointer position: tiles turn a further 6deg toward it. */
+    transform: perspective(300px) rotateY(calc(var(--tilt, 0deg) + var(--px, 0) * 6deg));
   }
   .t1 { width: 16%; background: #3a3b36; --tilt: 40deg; }
   .t2 { width: 18%; background: #4a4b45; --tilt: 30deg; }
-  .t3 { width: 26%; background: var(--orange); transform: none; }
+  .t3 { width: 26%; background: var(--orange); --tilt: 0deg; }
   .t4 { width: 18%; background: #4a4b45; --tilt: -30deg; }
   .t5 { width: 16%; background: #3a3b36; --tilt: -40deg; }
 
@@ -166,4 +167,17 @@ const { art } = Astro.props;
   }
   .text > div { background: var(--line); border-radius: 2px; }
   .image { flex: 1; background: var(--orange); border-radius: 3px; }
+
+  /* Pointer and hover reactions (desktop pointer sets --px/--py on the thumbnail). */
+  @media (prefers-reduced-motion: no-preference) {
+    .tile { transition: transform 400ms var(--ease-out); }
+    .bar { transition: transform 400ms var(--ease-out); transition-delay: calc(var(--i, 0) * 40ms); }
+    .image {
+      transform: translate(calc(var(--px, 0) * 4px), calc(var(--py, 0) * 4px));
+      transition: transform 400ms var(--ease-out);
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :global(.card:hover) .bar { transform: scaleY(1.06); }
+  }
 </style>

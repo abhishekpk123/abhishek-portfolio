@@ -38,9 +38,9 @@ const parts = (text: string) =>
               </div>
               <div class="what">
                 <h3 class="company" data-row-title>{r.company}</h3>
-                <p class="role">{r.title}</p>
-                <p class="loc">{r.location}</p>
-                <p class="desc">
+                <p class="role" data-row-fade>{r.title}</p>
+                <p class="loc" data-row-fade>{r.location}</p>
+                <p class="desc" data-row-fade>
                   {parts(r.body).map((p) => (p.placeholder ? <span class="placeholder">{p.text}</span> : p.text))}
                 </p>
                 {r.tags && (
@@ -59,7 +59,7 @@ const parts = (text: string) =>
 
     <div class="studio" data-reveal="up">
       <div class="studio-text">
-        <p class="studio-label">{path.studio.label}</p>
+        <p class="studio-label" data-reveal="type">{path.studio.label}</p>
         <p class="studio-title">{path.studio.title}</p>
         <p class="studio-body">{path.studio.body}</p>
       </div>
@@ -78,9 +78,10 @@ const parts = (text: string) =>
     gap: 48px;
   }
   .timeline { position: relative; }
+  /* Drawn with scroll (6.10); sits in the gutter beside the rows. Hidden without motion. */
   .spine {
     position: absolute;
-    left: 0;
+    left: calc(var(--gutter) * -0.5);
     top: 0;
     bottom: 0;
     width: 1px;

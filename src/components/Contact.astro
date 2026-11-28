@@ -29,7 +29,9 @@ import { contact, links, site } from '../data/site';
       <div class="row email-row" data-reveal="up">
         <a class="email" href={links.mailto}>{site.email}</a>
         <button type="button" class="copy" aria-label="Copy email address" data-copy={site.email}>
-          <span class="copy-label" aria-hidden="true"><span data-copy-text>Copy</span></span>
+          <span class="copy-label" aria-hidden="true">
+            <span class="roll"><span>Copy</span><span>Copied</span></span>
+          </span>
           <span class="copy-icons" aria-hidden="true">
             <Arrow name="copy" size={16} class="i-copy" />
             <Arrow name="check" size={16} class="i-check" />
@@ -45,7 +47,6 @@ import { contact, links, site } from '../data/site';
         <Arrow name="arrow-up-right" size={14} class="nudge-diag" />
       </a>
       <p class="loc" data-reveal="up">{contact.locationLine}</p>
-      <p class="visually-hidden" aria-live="polite" data-copy-status></p>
     </div>
   </div>
 </section>
@@ -105,6 +106,8 @@ import { contact, links, site } from '../data/site';
     text-decoration: none;
     color: var(--ink);
   }
+  .link-row:hover,
+  .link-row:focus-visible { border-bottom-color: var(--orange); }
   .copy {
     min-width: var(--target);
     height: var(--target);
@@ -118,10 +121,34 @@ import { contact, links, site } from '../data/site';
     font-size: 12px;
     flex: none;
   }
-  .copy-label { color: var(--muted); }
+  /* Without JS the copy button cannot work, so it is not shown. */
+  :global(html:not(.js)) .copy { display: none; }
+  .copy-label {
+    color: var(--muted);
+    display: inline-block;
+    height: 1.6em;
+    line-height: 1.6;
+    overflow: hidden;
+  }
+  /* "Copy" rolls up to "Copied". */
+  .roll {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    transition: transform var(--dur-ui) var(--ease-out);
+  }
+  .copy.is-copied .roll { transform: translateY(-50%); }
   .copy-icons { position: relative; width: 16px; height: 16px; }
   .copy-icons :global(svg) { position: absolute; inset: 0; }
-  .copy-icons :global(.i-check) { opacity: 0; }
+  .copy-icons :global(.i-copy) { transition: opacity 200ms ease, transform 200ms var(--ease-out); }
+  .copy.is-copied .copy-icons :global(.i-copy) { opacity: 0; transform: scale(0.8); }
+  /* The check draws itself (pathLength=1). */
+  .copy-icons :global(.i-check path) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 300ms var(--ease-out);
+  }
+  .copy.is-copied .copy-icons :global(.i-check path) { stroke-dashoffset: 0; transition-delay: 100ms; }
   .loc { font-size: 15px; color: var(--muted); padding-top: 18px; }
 
   @media (max-width: 419.98px) {

@@ -8,6 +8,7 @@ import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import CommandPalette from '../components/CommandPalette.astro';
 import { site, links } from '../data/site';
 
 interface Props {
@@ -68,12 +69,20 @@ const jsonLd = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
+      // Motion flags before first paint: .js enables pre-reveal states, .reduced disables them,
+      // .intro-skip skips the hero intro on repeat visits, .motion-off is the 2s safety net.
       (function () {
         var d = document.documentElement;
         d.classList.add('js');
         try {
-          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('reduced');
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('reduced', 'intro-skip');
         } catch (e) {}
+        try {
+          if (sessionStorage.getItem('intro-played')) d.classList.add('intro-skip');
+        } catch (e) {}
+        setTimeout(function () {
+          if (!window.__motionBooted) d.classList.add('motion-off');
+        }, 2000);
       })();
     </script>
     <title>{title}</title>
@@ -111,8 +120,14 @@ const jsonLd = {
       <slot />
     </main>
     <Footer home={home} />
+    <CommandPalette />
+    <p class="visually-hidden" aria-live="polite" data-announcer></p>
     <slot name="after" />
     <Analytics />
     <SpeedInsights />
+    <script>
+      import { start } from '../scripts/motion';
+      start();
+    </script>
   </body>
 </html>

@@ -1,0 +1,150 @@
+/*
+ * Motion states.
+ * Hidden pre-reveal states only apply when JS runs, motion is not reduced and the
+ * motion script has not failed (.motion-off is added by a 2s safety timeout in <head>).
+ * Without JS, or under reduced motion, everything renders in its final state.
+ */
+
+/* ---------- Lenis ---------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+
+/* ---------- section rules (drawn with scaleX on reveal) ---------- */
+.section::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--line);
+  transform: scaleX(var(--rule, 1));
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* ---------- split text masks: pad so descenders and accents are not clipped ---------- */
+/* Only a bottom margin (sibling margins would collapse); `top` cancels the top padding visually. */
+.line-mask {
+  position: relative;
+  top: -0.12em;
+  padding: 0.12em 0.06em 0.16em;
+  margin: 0 -0.06em -0.28em;
+}
+.type-chars { display: inline; }
+
+/* ---------- scroll reveal pre-states ---------- */
+html.js:not(.reduced):not(.motion-off) [data-reveal="up"],
+html.js:not(.reduced):not(.motion-off) [data-reveal="lines"],
+html.js:not(.reduced):not(.motion-off) [data-reveal="type"],
+html.js:not(.reduced):not(.motion-off) [data-card],
+html.js:not(.reduced):not(.motion-off) [data-row-meta],
+html.js:not(.reduced):not(.motion-off) [data-row-title],
+html.js:not(.reduced):not(.motion-off) [data-row-fade],
+html.js:not(.reduced):not(.motion-off) [data-row-tags] > li {
+  opacity: 0;
+}
+html.js:not(.reduced):not(.motion-off) [data-reveal="rule"] { transform: scaleX(0); }
+html.js:not(.reduced):not(.motion-off) .section { --rule: 0; }
+html.js:not(.reduced):not(.motion-off) [data-card-thumb] { clip-path: inset(100% 0 0 0); }
+
+/* ---------- hero intro pre-states (first visit in a session only) ---------- */
+html.js:not(.reduced):not(.motion-off):not(.intro-skip) .site-header { transform: translateY(-100%); }
+html.js:not(.reduced):not(.motion-off):not(.intro-skip) [data-hero-badge],
+html.js:not(.reduced):not(.motion-off):not(.intro-skip) [data-hero-identity],
+html.js:not(.reduced):not(.motion-off):not(.intro-skip) [data-hero-title],
+html.js:not(.reduced):not(.motion-off):not(.intro-skip) [data-hero-fade],
+html.js:not(.reduced):not(.motion-off):not(.intro-skip) [data-hero-caption],
+html.js:not(.reduced):not(.motion-off):not(.intro-skip) [data-plate="middle"],
+html.js:not(.reduced):not(.motion-off):not(.intro-skip) [data-plate="top"],
+html.js:not(.reduced):not(.motion-off):not(.intro-skip) [data-tile] {
+  opacity: 0;
+}
+html.js:not(.reduced):not(.motion-off):not(.intro-skip) .wire-draw { stroke-dashoffset: 1; }
+
+/* ---------- ambient loops (CSS, so they also respect the OS setting without JS) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduced) .orbit-spin { animation: spin 60s linear infinite; }
+  html:not(.reduced) .orbit-travel { animation: spin 24s linear infinite; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- "View" follower over project thumbnails (decorative, desktop only) ---------- */
+.view-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .view-cursor { display: none; }
+}
+
+/* ---------- button + link micro-interactions ---------- */
+.btn-primary { transition: background-color var(--dur-feedback) ease, scale var(--dur-feedback) ease; }
+.btn-primary:active { scale: 0.97; }
+.btn-primary .btn-label { will-change: auto; }
+
+@keyframes nudge-down { 50% { transform: translateY(3px); } }
+@keyframes nudge-diag { 50% { transform: translate(3px, -3px); } }
+@keyframes nudge-spin { 50% { transform: rotate(90deg); } }
+@media (hover: hover) {
+  .btn-primary:hover .nudge-down { animation: nudge-down 0.5s var(--ease-out); }
+  .btn-primary:hover .nudge-diag { animation: nudge-diag 0.5s var(--ease-out); }
+  .btn-primary:hover .nudge-spin { animation: nudge-spin 0.5s var(--ease-out); }
+}
+
+/* Outline button: ink fills up from the bottom. */
+.btn-outline {
+  isolation: isolate;
+  overflow: hidden;
+  transition: color var(--dur-ui) var(--ease-out);
+}
+.btn-outline::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+@media (hover: hover) {
+  .btn-outline:hover { color: var(--paper); }
+  .btn-outline:hover::before { transform: scaleY(1); }
+}
+.btn-outline:focus-visible { color: var(--paper); }
+.btn-outline:focus-visible::before { transform: scaleY(1); }
+
+/* Underline rows: arrow slides, border turns orange. */
+.link-underline,
+.link-row {
+  transition: border-color var(--dur-ui) var(--ease-out), color var(--dur-feedback) ease;
+}
+.link-underline .nudge-diag,
+.link-row .nudge-diag {
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+.link-underline:hover,
+.link-underline:focus-visible,
+.link-row:hover,
+.link-row:focus-visible { border-bottom-color: var(--orange); }
+.link-underline:hover .nudge-diag,
+.link-underline:focus-visible .nudge-diag,
+.link-row:hover .nudge-diag,
+.link-row:focus-visible .nudge-diag { transform: translate(3px, -3px); }

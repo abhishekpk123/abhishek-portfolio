@@ -15,7 +15,7 @@ const external = /^https?:\/\//.test(href);
 const titleId = `project-${project.slug}`;
 ---
 
-<article class="card" data-card data-index={index} aria-labelledby={titleId} data-reveal="up">
+<article class="card" data-card data-index={index} aria-labelledby={titleId}>
   <div class="thumb" data-card-thumb>
     <div class="thumb-inner" data-card-media>
       {
@@ -138,4 +138,34 @@ const titleId = `project-${project.slug}`;
     border-radius: var(--radius-panel);
   }
   .summary { font-size: 15px; color: var(--muted); }
+
+  /* 6.7 hover / focus: lift, zoom inside the mask, deeper shadow, chip underlines grow. */
+  @media (prefers-reduced-motion: no-preference) {
+    .card { transition: translate 400ms var(--ease-out); }
+    .thumb { transition: box-shadow 400ms var(--ease-out); }
+    .thumb-inner { transition: transform 400ms var(--ease-out); }
+    .card:focus-within { translate: 0 -4px; }
+    .card:focus-within .thumb-inner { transform: scale(1.03); }
+    .card:focus-within .thumb { box-shadow: 0 28px 48px -30px rgba(32, 33, 30, 0.45); }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .card:hover { translate: 0 -4px; }
+    .card:hover .thumb-inner { transform: scale(1.03); }
+    .card:hover .thumb { box-shadow: 0 28px 48px -30px rgba(32, 33, 30, 0.45); }
+  }
+  @media (hover: hover) {
+    .card :global(.chip) { border-bottom-color: transparent; }
+    .card :global(.chip)::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -1.5px;
+      width: 40%;
+      height: 1.5px;
+      background: var(--orange);
+      transition: width 400ms var(--ease-out);
+    }
+    .card:hover :global(.chip)::after,
+    .card:focus-within :global(.chip)::after { width: 100%; }
+  }
 </style>

@@ -85,7 +85,7 @@ const active = steps[0];
   .list li { border-bottom: 1px solid var(--line); }
   .bar {
     position: absolute;
-    left: 0;
+    left: -16px;
     top: 0;
     width: 2px;
     height: 60px;
@@ -118,6 +118,10 @@ const active = steps[0];
     letter-spacing: -0.04em;
     line-height: 1.6;
   }
+  .step,
+  .step-num { transition: color var(--dur-ui) var(--ease-out); }
+  /* Variable font: the weight interpolates 400 to 550. */
+  .step-title { transition: font-weight var(--dur-ui) var(--ease-out), font-variation-settings var(--dur-ui) var(--ease-out); }
   .step[aria-pressed='true'] { color: var(--ink); }
   .step[aria-pressed='true'] .step-num { color: var(--accent-text); }
   .step[aria-pressed='true'] .step-title { font-weight: 550; }
