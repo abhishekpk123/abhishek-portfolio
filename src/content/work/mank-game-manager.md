@@ -1,15 +1,15 @@
 ---
 title: Mank Game Manager
 slug: mank-game-manager
-client: Freakout Gaming Zone
+client: Freakout Game Zone
 type: Desktop app / Gaming
 year: '2026'
-summary: A Windows game launcher for Freakout Gaming Zone, with Cover Flow browsing and self-built, verified auto-updates.
+summary: A Windows game launcher for Freakout Game Zone, with Cover Flow browsing and self-built, verified auto-updates.
 role: '[TODO: your role on this project]'
 stack: ['Electron + React']
 chips: ['Electron + React', '0→1 launch']
 draft: true
-order: 1
+order: 5
 ---
 
 ## Problem

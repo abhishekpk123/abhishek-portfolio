@@ -56,7 +56,7 @@ const isPlaceholder = (s: string) => /^\[.*\]$/.test(s);
           </div>
           <div>
             <dt>STACK</dt>
-            <dd>{d.stack.join(' / ')}</dd>
+            <dd class:list={{ placeholder: d.stack.some(isPlaceholder) }}>{d.stack.join(' / ')}</dd>
           </div>
           <div>
             <dt>YEAR</dt>

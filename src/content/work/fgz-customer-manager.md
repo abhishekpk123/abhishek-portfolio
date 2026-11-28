@@ -1,15 +1,15 @@
 ---
 title: FGZ Customer Manager
 slug: fgz-customer-manager
-client: '[TODO: client name]'
+client: Freakout Game Zone
 type: Desktop app / CRM
 year: '2026'
-summary: A customer management app for a gaming centre. Database, design system and every screen, designed and built in four phases.
+summary: A customer management app for Freakout Game Zone, a gaming centre. Database, design system and every screen, designed and built in four phases.
 role: '[TODO: your role on this project]'
 stack: ['SQLite']
 chips: ['Design system', 'SQLite']
 draft: true
-order: 2
+order: 3
 ---
 
 ## Problem

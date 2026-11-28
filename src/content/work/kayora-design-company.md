@@ -9,7 +9,7 @@ role: '[TODO: your role on this project]'
 stack: ['Framer CMS', 'JSON-LD schema']
 chips: ['Framer CMS', 'JSON-LD schema']
 draft: true
-order: 3
+order: 4
 ---
 
 ## Problem

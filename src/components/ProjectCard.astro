@@ -8,20 +8,32 @@ import { vtName } from '../lib/work';
 interface Props {
   project: Project;
   index: number;
-  /** Overrides project.href, for example a published case study. */
+  /** A published case study (/work/<slug>/). Takes priority over project.href. */
   href?: string;
 }
-const { project, index, href = project.href } = Astro.props;
-const external = /^https?:\/\//.test(href);
+const { project, index } = Astro.props;
+// Case study first, then an external page (Framer portfolio). With neither, the card is not a link.
+const href = Astro.props.href ?? project.href;
+const external = !!href && /^https?:\/\//.test(href);
+const internal = !!href && !external;
 const titleId = `project-${project.slug}`;
 // Published case studies morph the thumbnail and title into the case-study hero (6.13).
-// A plain view-transition-name (not transition:name, which auto-names when empty) so draft
+// A plain view-transition-name (not transition:name, which auto-names when empty) so other
 // cards get no transition group at all.
-const mediaStyle = external ? undefined : `view-transition-name: ${vtName.media(project.slug)}`;
-const titleStyle = external ? undefined : `view-transition-name: ${vtName.title(project.slug)}`;
+const mediaStyle = internal ? `view-transition-name: ${vtName.media(project.slug)}` : undefined;
+const titleStyle = internal ? `view-transition-name: ${vtName.title(project.slug)}` : undefined;
+/** Splits text so [bracketed placeholders] render visibly as placeholders. */
+const parts = (text: string) =>
+  text.split(/(\[[^\]]+\])/).filter(Boolean).map((t) => ({ text: t, placeholder: /^\[.*\]$/.test(t) }));
 ---
 
-<article class="card" data-card data-shared={external ? undefined : ''} data-index={index} aria-labelledby={titleId}>
+<article
+  class:list={['card', { 'is-static': !href }]}
+  data-card
+  data-shared={internal ? '' : undefined}
+  data-index={index}
+  aria-labelledby={titleId}
+>
   <div class="thumb" data-card-thumb style={mediaStyle}>
     <div class="thumb-inner" data-card-media>
       {
@@ -57,14 +69,22 @@ const titleStyle = external ? undefined : `view-transition-name: ${vtName.title(
   </div>
   <div class="meta">
     <span>{project.meta}</span>
-    <span>{project.year}</span>
+    {project.year && <span>{project.year}</span>}
   </div>
   <h3 class="title" id={titleId} style={titleStyle}>
-    <a class="stretch" href={href} {...external ? { target: '_blank', rel: 'noopener' } : {}}>
-      {project.title}
-    </a>
+    {
+      href ? (
+        <a class="stretch" href={href} {...(external ? { target: '_blank', rel: 'noopener' } : {})}>
+          {project.title}
+        </a>
+      ) : (
+        project.title
+      )
+    }
   </h3>
-  <p class="summary">{project.summary}</p>
+  <p class="summary">
+    {parts(project.summary).map((p) => (p.placeholder ? <span class="placeholder">{p.text}</span> : p.text))}
+  </p>
   <div class="chips">
     {project.chips.map((c) => <span class="chip">{c}</span>)}
   </div>
@@ -173,5 +193,11 @@ const titleStyle = external ? undefined : `view-transition-name: ${vtName.title(
     }
     .card:hover :global(.chip)::after,
     .card:focus-within :global(.chip)::after { width: 100%; }
+    /* Cards without a destination have no hover state: show full underlines, as in the reference. */
+    .card.is-static :global(.chip)::after { width: 100%; }
   }
+  /* No lift or zoom on cards that are not links. */
+  .card.is-static { translate: none !important; }
+  .card.is-static .thumb-inner { transform: none !important; }
+  .card.is-static .thumb { box-shadow: none !important; }
 </style>

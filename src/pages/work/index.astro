@@ -1,0 +1,95 @@
+---
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { projects } from '../../data/projects';
+import { allWork, links } from '../../data/site';
+import { publishedLinks } from '../../lib/work';
+
+// Cards link to /work/<slug>/ for published case studies, else to their portfolio page if any.
+const published = await publishedLinks();
+---
+
+<Base title={allWork.metaTitle} description={allWork.metaDescription}>
+  <section class="section" aria-labelledby="all-work-title">
+    <div class="container stack">
+      <div class="label-row">
+        <p class="label" data-reveal="type">{allWork.label}</p>
+        <p class="aside">{projects.length} projects</p>
+      </div>
+
+      <div class="head-row">
+        <div class="head-copy" style="max-width: 920px">
+          <h1 id="all-work-title" class="title" data-reveal="lines">
+            {allWork.title[0]}<br />{allWork.title[1]}
+          </h1>
+          <p data-reveal="up">{allWork.lead}</p>
+        </div>
+        <svg width="180" height="110" viewBox="0 0 180 110" fill="none" stroke="var(--orange)" stroke-width="1.2" aria-hidden="true">
+          <rect x="10" y="40" width="70" height="56" rx="3" stroke-dasharray="4 4"></rect>
+          <rect x="40" y="24" width="70" height="56" rx="3" fill="#f8d6c8"></rect>
+          <rect x="70" y="8" width="70" height="56" rx="3" fill="var(--orange)"></rect>
+          <path d="M150 36h24M166 28l8 8-8 8" stroke="#20211e"></path>
+        </svg>
+      </div>
+
+      <div class="grid">
+        {projects.map((p, i) => <ProjectCard project={p} index={i} href={published[p.slug]} />)}
+      </div>
+
+      <div class="foot">
+        <p class="note" data-reveal="up">{allWork.footnote}</p>
+        <a class="link-underline gap-32" href={links.mailto}>
+          {allWork.cta}
+          <Arrow name="arrow-up-right" size={14} class="nudge-diag" />
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+  }
+  .label-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .aside {
+    font-family: var(--font-data);
+    font-size: var(--text-caption);
+    color: var(--muted);
+  }
+  .title {
+    font-size: var(--text-display);
+    font-weight: 550;
+    line-height: 1.02;
+    letter-spacing: -0.075em;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 56px 28px;
+    align-items: start;
+  }
+  @media (min-width: 768px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 64px 28px; }
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+  }
+  .note { font-size: 15px; color: var(--muted); max-width: 420px; }
+</style>

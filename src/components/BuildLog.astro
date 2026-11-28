@@ -1,6 +1,6 @@
 ---
 import Arrow from './Arrow.astro';
-import { links, work } from '../data/site';
+import { work } from '../data/site';
 const b = work.buildLog;
 ---
 
@@ -9,7 +9,7 @@ const b = work.buildLog;
     <p class="head"><span class="title">{b.title}</span><span class="count">{b.count}</span></p>
     <p class="body">{b.body}</p>
   </div>
-  <a class="btn btn-primary btn-sm" href={links.portfolio} target="_blank" rel="noopener" data-magnetic>
+  <a class="btn btn-primary btn-sm" href="/work/" data-magnetic>
     <span class="btn-label">{b.cta} <Arrow name="plus" size={16} class="nudge-spin" /></span>
   </a>
 </div>

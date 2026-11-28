@@ -2,8 +2,8 @@
 import Arrow from './Arrow.astro';
 import BuildLog from './BuildLog.astro';
 import ProjectCard from './ProjectCard.astro';
-import { projects } from '../data/projects';
-import { links, work } from '../data/site';
+import { featuredProjects } from '../data/projects';
+import { work } from '../data/site';
 
 interface Props {
   /** slug -> href for case studies that are published. */
@@ -33,7 +33,7 @@ const { published = {} } = Astro.props;
 
     <div class="cards" data-cards>
       {
-        projects.map((p, i) => (
+        featuredProjects.map((p, i) => (
           <ProjectCard project={p} index={i} href={published[p.slug]} />
         ))
       }
@@ -41,7 +41,7 @@ const { published = {} } = Astro.props;
 
     <div class="foot">
       <p class="note" data-reveal="up">{work.footnote}</p>
-      <a class="link-underline" href={links.portfolio} target="_blank" rel="noopener">
+      <a class="link-underline" href="/work/">
         {work.allProjects}
         <Arrow name="arrow-up-right" size={14} class="nudge-diag" />
       </a>

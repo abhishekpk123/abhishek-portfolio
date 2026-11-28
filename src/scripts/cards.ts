@@ -60,7 +60,8 @@ export function initCards(reduced: boolean, signal: AbortSignal): () => void {
 
   cards.forEach((card) => {
     const thumb = card.querySelector<HTMLElement>('[data-card-thumb]');
-    if (!thumb) return;
+    // The "View" follower and pointer art only make sense on cards that are links.
+    if (!thumb || !card.querySelector('.stretch')) return;
     const reset = () => {
       thumb.style.setProperty('--px', '0');
       thumb.style.setProperty('--py', '0');

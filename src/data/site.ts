@@ -80,6 +80,18 @@ export const work = {
   },
 } as const;
 
+/** The all-projects page (/work/). */
+export const allWork = {
+  metaTitle: 'All work · Abhishek P K · AI-Native Product Designer',
+  metaDescription:
+    'Every project by Abhishek P K: client software, websites and self-initiated design concepts, from research to shipped product.',
+  label: 'All work',
+  title: ['The build log.', 'Every project.'],
+  lead: 'Client products, websites and self-initiated concepts, in order. Case studies open on this site; concepts open in the Framer portfolio.',
+  footnote: 'Have something that belongs on this list?',
+  cta: 'Start a project',
+} as const;
+
 export const method = {
   label: 'How I work',
   title: ['Research in.', 'Product out.'],
