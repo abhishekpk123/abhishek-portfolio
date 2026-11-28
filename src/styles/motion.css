@@ -49,6 +49,9 @@ html.js:not(.reduced):not(.motion-off) [data-row-tags] > li {
 html.js:not(.reduced):not(.motion-off) [data-reveal="rule"] { transform: scaleX(0); }
 html.js:not(.reduced):not(.motion-off) .section { --rule: 0; }
 html.js:not(.reduced):not(.motion-off) [data-card-thumb] { clip-path: inset(100% 0 0 0); }
+/* After a client-side navigation, published cards are morph targets: show them as they are. */
+html.swapped [data-card][data-shared] { opacity: 1 !important; }
+html.swapped [data-card][data-shared] [data-card-thumb] { clip-path: none !important; }
 
 /* ---------- 6.2 hero intro: pure CSS, so it starts at first paint without waiting for JS ----------
  * html.intro is set by the <head> script on the first visit of a session (never under reduced
@@ -85,6 +88,17 @@ html.intro [data-tile]:nth-child(1) { animation-delay: 1s; }
 html.intro [data-tile]:nth-child(2) { animation-delay: 1.06s; }
 html.intro [data-tile]:nth-child(3) { animation-delay: 1.12s; }
 html.intro [data-hero-caption] { animation: intro-fade 0.45s ease 1.1s both; }
+
+/* ---------- 6.13 page transitions (used via transition:animate on <html>) ---------- */
+@keyframes vt-page-out { to { opacity: 0; transform: translateY(-12px); } }
+@keyframes vt-page-in { from { opacity: 0; transform: translateY(12px); } }
+/* Shared elements (card thumbnail and title to the case-study hero) morph with the site ease. */
+::view-transition-group(*) { animation-duration: 450ms; animation-timing-function: cubic-bezier(.23, 1, .32, 1); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
 
 /* ---------- ambient loops (CSS, so they also respect the OS setting without JS) ---------- */
 @media (prefers-reduced-motion: no-preference) {

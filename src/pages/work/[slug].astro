@@ -1,0 +1,331 @@
+---
+import { Picture } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import ProjectArt from '../../components/ProjectArt.astro';
+import { projects } from '../../data/projects';
+import { getWork, markPlaceholders, vtName, type WorkEntry } from '../../lib/work';
+
+export async function getStaticPaths() {
+  // Drafts are only included in `astro dev`; production builds skip them entirely.
+  const entries = await getWork();
+  return entries.map((entry, i) => ({
+    params: { slug: entry.data.slug },
+    props: { entry, next: entries.length > 1 ? entries[(i + 1) % entries.length] : null },
+  }));
+}
+
+interface Props {
+  entry: WorkEntry;
+  next: WorkEntry | null;
+}
+
+const { entry, next } = Astro.props;
+const d = entry.data;
+const { Content, headings } = await render(entry);
+// Prefer the pre-rendered HTML so [placeholders] can be marked; fall back to the component.
+const html = entry.rendered?.html ? markPlaceholders(entry.rendered.html) : null;
+const toc = headings.filter((h) => h.depth === 2);
+const art = projects.find((p) => p.slug === d.slug)?.art ?? 'browser';
+const isPlaceholder = (s: string) => /^\[.*\]$/.test(s);
+---
+
+<Base title={`${d.title} · Case study · abhishek.design`} description={d.summary} noindex={d.draft}>
+  <article class="case">
+    <header class="section hero">
+      <div class="container hero-inner">
+        <a class="back link-underline" href="/#work">
+          <Arrow name="arrow-left" size={14} />
+          Selected work
+        </a>
+        {d.draft && <p class="draft-flag label">Draft preview, not published</p>}
+        <p class="meta label">
+          <span class:list={{ placeholder: isPlaceholder(d.client) }}>{d.client}</span>
+          <span aria-hidden="true">·</span>
+          <span>{d.type}</span>
+          <span aria-hidden="true">·</span>
+          <span>{d.year}</span>
+        </p>
+        <h1 class="title" style={`view-transition-name: ${vtName.title(d.slug)}`}>{d.title}</h1>
+        <p class="lead" data-reveal="up">{d.summary}</p>
+        <dl class="facts" data-reveal="up">
+          <div>
+            <dt>ROLE</dt>
+            <dd class:list={{ placeholder: isPlaceholder(d.role) }}>{d.role}</dd>
+          </div>
+          <div>
+            <dt>STACK</dt>
+            <dd>{d.stack.join(' / ')}</dd>
+          </div>
+          <div>
+            <dt>YEAR</dt>
+            <dd>{d.year}</dd>
+          </div>
+        </dl>
+        <div class="chips">
+          {d.chips.map((c) => <span class="chip">{c}</span>)}
+        </div>
+        <div class="media" style={`view-transition-name: ${vtName.media(d.slug)}`}>
+          {
+            d.cover ? (
+              <Picture
+                src={d.cover}
+                alt={d.coverAlt ?? ''}
+                formats={['avif', 'webp']}
+                widths={[640, 960, 1280, 1920]}
+                sizes="(min-width: 1280px) 1184px, 100vw"
+                class="cover"
+                loading="eager"
+              />
+            ) : (
+              <div class="art-wrap">
+                <ProjectArt art={art} />
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </header>
+
+    <section class="section" aria-label="Case study">
+      <div class="container body">
+        {
+          toc.length > 0 && (
+            <nav class="toc" aria-label="On this page" data-toc>
+              <p class="label">On this page</p>
+              <ol>
+                {toc.map((h) => (
+                  <li>
+                    <a href={`#${h.slug}`} data-toc-link={h.slug}>
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
+        {
+          html ? (
+            <div class="prose" data-toc-content set:html={html} />
+          ) : (
+            <div class="prose" data-toc-content>
+              <Content />
+            </div>
+          )
+        }
+      </div>
+    </section>
+
+    {
+      next ? (
+        <nav class="section next" aria-label="Next project">
+          <div class="container next-inner">
+            <a class="next-link" href={`/work/${next.data.slug}/`}>
+              <span class="label">Next project</span>
+              <span class="next-title">
+                <span class="next-base">{next.data.title}</span>
+                <span class="next-fill" aria-hidden="true">
+                  {next.data.title}
+                </span>
+              </span>
+              <span class="next-arrow" aria-hidden="true">
+                <Arrow name="arrow-up-right" size={28} strokeWidth={1.4} />
+              </span>
+            </a>
+          </div>
+        </nav>
+      ) : (
+        <nav class="section next" aria-label="More work">
+          <div class="container next-inner">
+            <a class="link-underline" href="/#work">
+              All selected work <Arrow name="arrow-up-right" size={14} class="nudge-diag" />
+            </a>
+          </div>
+        </nav>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .hero-inner {
+    padding-top: clamp(40px, 6vw, 80px);
+    padding-bottom: var(--section-y);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+  }
+  .hero > .hero-inner { padding-top: clamp(40px, 6vw, 80px); }
+  .back { gap: 12px; margin-bottom: 16px; }
+  .draft-flag { color: var(--accent-text); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .title {
+    font-size: var(--text-h2);
+    font-weight: 550;
+    line-height: 1.02;
+    letter-spacing: -0.068em;
+    max-width: 14ch;
+  }
+  .lead { font-size: var(--text-lead); color: var(--muted); max-width: 640px; }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    margin: 8px 0 0;
+  }
+  .facts dt {
+    font-family: var(--font-data);
+    font-size: var(--text-caption);
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .facts dd { margin: 4px 0 0; font-size: 15px; }
+  .media {
+    width: 100%;
+    margin-top: 24px;
+    aspect-ratio: 16 / 9;
+    background: var(--surface-2);
+    border-radius: var(--radius-panel);
+    overflow: hidden;
+    position: relative;
+  }
+  .art-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* The CSS art is sized for 4:3 cards; keep that shape inside the wide hero. */
+  .art-wrap > :global(.art) { width: min(62%, 720px) !important; height: auto !important; aspect-ratio: 4 / 2.6; }
+  .media :global(.cover) { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 767.98px) {
+    .media { aspect-ratio: 4 / 3; }
+    .art-wrap > :global(.art) { width: 80% !important; }
+  }
+
+  /* Body: sticky table of contents beside the prose on desktop. */
+  .body {
+    padding-top: var(--section-y);
+    padding-bottom: var(--section-y);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+  .section > .body { padding-top: var(--section-y); }
+  @media (min-width: 1024px) {
+    .body { grid-template-columns: 220px minmax(0, 680px); gap: 96px; }
+    .toc { position: sticky; top: 100px; align-self: start; }
+  }
+  @media (max-width: 1023.98px) {
+    .toc { display: none; }
+  }
+  .toc ol { margin-top: 16px; border-left: 1px solid var(--line); }
+  .toc a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding-left: 16px;
+    font-size: var(--text-ui);
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--dur-feedback) ease;
+  }
+  .toc a::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--orange);
+    transform: scaleY(0);
+    transition: transform var(--dur-ui) var(--ease-out);
+  }
+  .toc a:hover,
+  .toc a[aria-current='location'] { color: var(--ink); }
+  .toc a[aria-current='location']::before { transform: scaleY(1); }
+
+  /* Prose, in the design system's type scale. */
+  .prose { font-size: 17px; line-height: 1.7; color: var(--muted); }
+  .prose :global(h2) {
+    font-size: var(--text-h3);
+    font-weight: 550;
+    line-height: 1.15;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+    margin: 64px 0 16px;
+    scroll-margin-top: 96px;
+  }
+  .prose :global(h2:first-child) { margin-top: 0; }
+  .prose :global(h3) { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; color: var(--ink); margin: 40px 0 12px; }
+  .prose :global(p + p) { margin-top: 16px; }
+  .prose :global(ul), .prose :global(ol) { margin: 16px 0; padding-left: 0; }
+  .prose :global(li) { position: relative; padding-left: 20px; margin-top: 8px; }
+  .prose :global(ul > li)::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.75em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--orange);
+  }
+  .prose :global(strong) { color: var(--ink); font-weight: 600; }
+  .prose :global(a) { color: var(--ink); text-decoration-color: var(--orange); text-underline-offset: 3px; }
+  .prose :global(a:hover) { color: var(--accent-text); }
+  .prose :global(blockquote) {
+    margin: 32px 0;
+    padding-left: 24px;
+    border-left: 2px solid var(--orange);
+    font-size: 22px;
+    line-height: 1.45;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .prose :global(img) { border-radius: var(--radius-panel); margin: 32px 0; height: auto; }
+  .prose :global(code) { font-family: var(--font-data); font-size: 0.9em; }
+
+  /* Next project: a large title that fills with orange from the left on hover. */
+  .next-inner { padding-top: var(--section-y); padding-bottom: var(--section-y); }
+  .next > .next-inner { padding-top: var(--section-y); }
+  .next-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 16px 32px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .next-link .label { grid-column: 1 / -1; }
+  .next-title {
+    position: relative;
+    display: inline-block;
+    font-size: clamp(48px, 9vw, 140px);
+    font-weight: 550;
+    line-height: 1.02;
+    letter-spacing: -0.075em;
+  }
+  /* Negative vertical insets so descenders (p, y) are not clipped by the tight line box. */
+  .next-fill {
+    position: absolute;
+    inset: 0;
+    color: var(--orange);
+    clip-path: inset(-0.2em 100% -0.3em 0);
+    transition: clip-path 700ms var(--ease-out);
+  }
+  .next-arrow {
+    display: flex;
+    padding-bottom: 0.4em;
+    transition: transform var(--dur-ui) var(--ease-out);
+  }
+  .next-link:hover .next-fill,
+  .next-link:focus-visible .next-fill { clip-path: inset(-0.2em 0 -0.3em 0); }
+  .next-link:hover .next-arrow,
+  .next-link:focus-visible .next-arrow { transform: translate(4px, -4px); }
+</style>

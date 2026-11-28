@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { navigate } from 'astro:transitions/client';
 import { announce, copyText } from './copy';
 import { scrollToHash } from './scroll';
 
@@ -89,8 +90,8 @@ export function initPalette(reduced: boolean, signal: AbortSignal): () => void {
     const { action, value = '' } = item.dataset;
     if (action === 'jump') {
       close(false);
-      // On pages without the section, go to it on the home page.
-      if (!scrollToHash(value)) location.href = `/${value === '#top' ? '' : value}`;
+      // On pages without the section, go to it on the home page (client-side, with the transition).
+      if (!scrollToHash(value)) void navigate(`/${value === '#top' ? '' : value}`);
     } else if (action === 'open') {
       close();
       window.open(value, '_blank', 'noopener');

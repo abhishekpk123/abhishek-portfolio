@@ -4,6 +4,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import '../styles/global.css';
 import manropeLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import { ClientRouter } from 'astro:transitions';
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import Header from '../components/Header.astro';
@@ -30,6 +31,15 @@ const {
 
 // Same file as the preload, so the browser reuses the preloaded response.
 const manropeFace = `@font-face{font-family:'Manrope Variable';font-style:normal;font-display:swap;font-weight:200 800;src:url(${manropeLatin}) format('woff2-variations'),url(${manropeLatin}) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}`;
+
+// 6.13 Default route change: old page fades and lifts 12px (250ms), new one rises in (400ms).
+// Keyframes live in motion.css; reduced motion disables them (Astro's built-in rule).
+const ease = 'cubic-bezier(.23, 1, .32, 1)';
+const pageTransition = {
+  old: { name: 'vt-page-out', duration: '250ms', easing: ease, fillMode: 'both' },
+  new: { name: 'vt-page-in', duration: '400ms', easing: ease, fillMode: 'both' },
+};
+const pageAnimation = { forwards: pageTransition, backwards: pageTransition };
 
 const siteUrl = Astro.site ?? new URL(Astro.url.origin);
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
@@ -67,7 +77,7 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" transition:animate={pageAnimation}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -105,8 +115,23 @@ const jsonLd = {
         setTimeout(function () {
           if (!window.__motionBooted) d.classList.add('motion-off');
         }, 2000);
+        // Client-side navigation swaps <html> attributes for the new page's (which has no
+        // classes yet), so carry the flags across. Never carry .intro: it plays once.
+        if (!window.__flagsCarry) {
+          window.__flagsCarry = true;
+          document.addEventListener('astro:before-swap', function (e) {
+            var next = e.newDocument.documentElement.classList;
+            ['js', 'reduced', 'motion-off'].forEach(function (c) {
+              if (d.classList.contains(c)) next.add(c);
+            });
+            next.add('intro-skip');
+            // Marks pages reached by client-side navigation (published cards skip their reveal).
+            next.add('swapped');
+          });
+        }
       })();
     </script>
+    <ClientRouter />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

@@ -17,9 +17,8 @@ export function headerHeight(): number {
 
 /** The element that should receive focus after jumping to `target`. */
 function focusTargetFor(target: HTMLElement): HTMLElement {
-  if (target.matches('h1, h2, h3, [tabindex]')) return target;
-  const heading = target.querySelector<HTMLElement>('h2, h1');
-  const el = heading ?? target;
+  const el = target.matches('h1, h2, h3, [tabindex]') ? target : (target.querySelector<HTMLElement>('h2, h1') ?? target);
+  // Headings are not focusable by default; -1 lets script focus them without adding a tab stop.
   if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
   return el;
 }
@@ -42,6 +41,9 @@ export function scrollToHash(hash: string): boolean {
       offset: toTop ? 0 : padding - headerHeight(),
       duration: 1.2,
       easing: easeOutExpo,
+      // Scroll even if Lenis is paused: a link in the mobile menu fires before the menu
+      // finishes closing and resumes Lenis.
+      force: true,
     });
   } else if (toTop) {
     window.scrollTo({ top: 0 });

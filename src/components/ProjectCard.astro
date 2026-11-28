@@ -3,6 +3,7 @@ import { Picture } from 'astro:assets';
 import Arrow from './Arrow.astro';
 import ProjectArt from './ProjectArt.astro';
 import type { Project } from '../data/projects';
+import { vtName } from '../lib/work';
 
 interface Props {
   project: Project;
@@ -13,10 +14,15 @@ interface Props {
 const { project, index, href = project.href } = Astro.props;
 const external = /^https?:\/\//.test(href);
 const titleId = `project-${project.slug}`;
+// Published case studies morph the thumbnail and title into the case-study hero (6.13).
+// A plain view-transition-name (not transition:name, which auto-names when empty) so draft
+// cards get no transition group at all.
+const mediaStyle = external ? undefined : `view-transition-name: ${vtName.media(project.slug)}`;
+const titleStyle = external ? undefined : `view-transition-name: ${vtName.title(project.slug)}`;
 ---
 
-<article class="card" data-card data-index={index} aria-labelledby={titleId}>
-  <div class="thumb" data-card-thumb>
+<article class="card" data-card data-shared={external ? undefined : ''} data-index={index} aria-labelledby={titleId}>
+  <div class="thumb" data-card-thumb style={mediaStyle}>
     <div class="thumb-inner" data-card-media>
       {
         project.image ? (
@@ -53,7 +59,7 @@ const titleId = `project-${project.slug}`;
     <span>{project.meta}</span>
     <span>{project.year}</span>
   </div>
-  <h3 class="title" id={titleId}>
+  <h3 class="title" id={titleId} style={titleStyle}>
     <a class="stretch" href={href} {...external ? { target: '_blank', rel: 'noopener' } : {}}>
       {project.title}
     </a>

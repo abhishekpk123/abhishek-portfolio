@@ -8,12 +8,16 @@ import Path from '../components/Path.astro';
 import Stack from '../components/Stack.astro';
 import Learning from '../components/Learning.astro';
 import Contact from '../components/Contact.astro';
+import { publishedLinks } from '../lib/work';
+
+// Cards link to /work/<slug> only for case studies with draft: false.
+const published = await publishedLinks();
 ---
 
 <Base home>
   <Hero />
   <Stats />
-  <Work />
+  <Work published={published} />
   <Outcomes />
   <Path />
   <Stack />

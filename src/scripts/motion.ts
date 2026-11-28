@@ -18,6 +18,7 @@ import { initHeader } from './header';
 import { initMethod } from './method';
 import { initPalette } from './palette';
 import { scrollToHash } from './scroll';
+import { initToc } from './toc';
 
 declare global {
   interface Window {
@@ -61,7 +62,9 @@ function initAnchors(signal: AbortSignal): void {
       else if (href.startsWith('/#') && location.pathname === '/') hash = href.slice(1);
       if (hash && scrollToHash(hash)) e.preventDefault();
     },
-    { signal },
+    // Capture phase: runs before the ClientRouter's own click handler, which then sees the
+    // event as handled and leaves in-page anchors to us (smooth scroll + focus).
+    { signal, capture: true },
   );
 }
 
@@ -85,6 +88,7 @@ export function initMotion(): void {
     ['palette', () => initPalette(reduced, signal)],
     ['copy', () => initCopy(signal)],
     ['method', () => initMethod(reduced, signal)],
+    ['toc', () => initToc()],
   ];
 
   void (async () => {
@@ -127,9 +131,9 @@ export function start(): void {
   if (started) return;
   started = true;
 
-  // With <ClientRouter />, astro:page-load also fires for the first page, so init happens there.
-  const hasRouter = !!document.querySelector('meta[name="astro-view-transitions-enabled"]');
-  if (!hasRouter) safely('init', initMotion);
+  // This module loads after first paint, so the first page's astro:page-load has already fired:
+  // init now, then once per client-side navigation.
+  safely('init', initMotion);
 
   // Follow OS setting changes live.
   reducedQuery.addEventListener('change', (e) => {
@@ -138,7 +142,13 @@ export function start(): void {
     safely('init', initMotion);
   });
 
-  // Client-side navigation (Phase 6): tear down before the swap, rebuild after.
-  document.addEventListener('astro:before-swap', destroyMotion);
-  document.addEventListener('astro:page-load', () => safely('init', initMotion));
+  // 6.13 Client-side navigation: kill triggers, splits and Lenis before the swap, rebuild after.
+  let swapped = false;
+  document.addEventListener('astro:before-swap', () => safely('destroy', destroyMotion));
+  document.addEventListener('astro:after-swap', () => (swapped = true));
+  document.addEventListener('astro:page-load', () => {
+    if (!swapped) return;
+    swapped = false;
+    safely('init', initMotion);
+  });
 }

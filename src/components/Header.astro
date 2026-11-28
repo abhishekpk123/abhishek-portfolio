@@ -9,7 +9,8 @@ const { home = false } = Astro.props;
 const href = (h: string) => (home ? h : `/${h}`);
 ---
 
-<header class="site-header" data-header>
+<!-- Named so it stays put during page transitions instead of fading with the page. -->
+<header class="site-header" data-header transition:name="site-header" transition:animate="none">
   <nav aria-label="Primary" class="container bar">
     <a class="brand" href={home ? '#top' : '/'}>
       <span class="mark" aria-hidden="true">a.</span>

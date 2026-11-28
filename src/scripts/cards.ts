@@ -11,8 +11,11 @@ export function initCards(reduced: boolean, signal: AbortSignal): () => void {
   const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
   if (!cards.length || reduced) return () => {};
 
-  gsap.set(cards, { y: 40 });
-  const stopReveal = onceInView(cards, 0.88, (batch) => {
+  // After a client-side navigation, published cards were just morph targets: leave them shown.
+  const swapped = document.documentElement.classList.contains('swapped');
+  const toReveal = swapped ? cards.filter((c) => !c.hasAttribute('data-shared')) : cards;
+  gsap.set(toReveal, { y: 40 });
+  const stopReveal = onceInView(toReveal, 0.88, (batch) => {
     gsap.to(batch, { opacity: 1, y: 0, duration: 0.9, stagger: 0.1, ease: 'site-out', clearProps: 'transform' });
     batch.forEach((card, i) => {
       const thumb = card.querySelector('[data-card-thumb]');

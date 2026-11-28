@@ -13,6 +13,14 @@ export function initHeader(reduced: boolean, signal: AbortSignal): () => void {
   const cleanups: (() => void)[] = [];
   const root = document.documentElement;
 
+  // Shortcut label: Ctrl K everywhere except Apple devices. The inline script in Header.astro
+  // does this before first paint; this repeats it for pages swapped in by client-side navigation.
+  const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
+  if (!/mac|iphone|ipad|ipod/i.test(nav.userAgentData?.platform || navigator.platform || '')) {
+    header.querySelectorAll('[data-kbd]').forEach((el) => (el.textContent = 'Ctrl K'));
+    header.querySelectorAll('[data-palette-open]').forEach((el) => el.setAttribute('aria-label', 'Search, shortcut Control K'));
+  }
+
   /* ---------- mobile menu ---------- */
   const toggle = header.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const sheet = document.querySelector<HTMLElement>('[data-menu]');
