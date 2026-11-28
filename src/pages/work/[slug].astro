@@ -54,13 +54,25 @@ const isPlaceholder = (s: string) => /^\[.*\]$/.test(s);
             <dt>ROLE</dt>
             <dd class:list={{ placeholder: isPlaceholder(d.role) }}>{d.role}</dd>
           </div>
+          {
+            d.timeline && (
+              <div>
+                <dt>TIMELINE</dt>
+                <dd>{d.timeline}</dd>
+              </div>
+            )
+          }
+          {
+            d.status && (
+              <div>
+                <dt>STATUS</dt>
+                <dd>{d.status}</dd>
+              </div>
+            )
+          }
           <div>
             <dt>STACK</dt>
             <dd class:list={{ placeholder: d.stack.some(isPlaceholder) }}>{d.stack.join(' / ')}</dd>
-          </div>
-          <div>
-            <dt>YEAR</dt>
-            <dd>{d.year}</dd>
           </div>
         </dl>
         <div class="chips">
@@ -290,6 +302,36 @@ const isPlaceholder = (s: string) => /^\[.*\]$/.test(s);
   }
   .prose :global(img) { border-radius: var(--radius-panel); margin: 32px 0; height: auto; }
   .prose :global(code) { font-family: var(--font-data); font-size: 0.9em; }
+  .prose :global(h3 + p) { margin-top: 0; }
+  .prose :global(p + h3), .prose :global(ul + h3) { margin-top: 36px; }
+  /* Results tables: mono labels, ink numbers, scroll sideways on small screens. */
+  .prose :global(table) {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 15px;
+  }
+  .prose :global(th) {
+    text-align: left;
+    font-family: var(--font-data);
+    font-size: var(--text-caption);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 24px 10px 0;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .prose :global(td) {
+    padding: 12px 24px 12px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    vertical-align: top;
+  }
+  .prose :global(td:first-child) { color: var(--muted); }
 
   /* Next project: a large title that fills with orange from the left on hover. */
   .next-inner { padding-top: var(--section-y); padding-bottom: var(--section-y); }

@@ -19,6 +19,10 @@ const work = defineCollection({
       year: z.string(),
       summary: z.string(),
       role: z.string(),
+      /** For example "Jun to Oct 2026, then monthly releases". */
+      timeline: z.string().optional(),
+      /** Where the project stands today, for example "Live at the counter since 23 Oct 2026". */
+      status: z.string().optional(),
       stack: z.array(z.string()),
       chips: z.array(z.string()),
       /** Optional cover image (put it in src/assets/work/). Without it the card's CSS art is used. */

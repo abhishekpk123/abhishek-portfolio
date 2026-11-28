@@ -137,19 +137,6 @@ Visible on the live site now:
 | `src/data/certs.ts` | 6 | NodeJS certificate: `[ISSUER]` |
 | `src/data/projects.ts` | 115 | NIVA: one-line summary (also has no year) |
 
-In draft case studies (not public until you set `draft: false`):
+Case studies: all five client case studies are written and published, with no placeholders. Each follows the same eight sections (The short version, Before, The brief and the limits, How it came together, Decisions that shaped it, What shipped, Results, What I'd do next). Facts come from each project's own records; anything not recorded was left out rather than guessed.
 
-| File | Lines | Placeholder |
-| --- | --- | --- |
-| `src/content/work/gst-billing-application.md` | 8, 9 | role, stack |
-| `src/content/work/gst-billing-application.md` | 17, 21, 25, 29, 33, 37 | Problem, My role, Process, Key decisions, Outcome, What I'd do next |
-| `src/content/work/mank-gtms.md` | 8, 9 | role, stack |
-| `src/content/work/mank-gtms.md` | 17, 21, 25, 29, 33, 37 | Problem, My role, Process, Key decisions, Outcome, What I'd do next |
-| `src/content/work/fgz-customer-manager.md` | 8 | role |
-| `src/content/work/fgz-customer-manager.md` | 17, 21, 25, 29, 33, 37 | Problem, My role, Process, Key decisions, Outcome, What I'd do next |
-| `src/content/work/kayora-design-company.md` | 8 | role |
-| `src/content/work/kayora-design-company.md` | 17, 21, 25, 29, 33, 37 | Problem, My role, Process, Key decisions, Outcome, What I'd do next |
-| `src/content/work/mank-game-manager.md` | 8 | role |
-| `src/content/work/mank-game-manager.md` | 17, 21, 25, 29, 33, 37 | Problem, My role, Process, Key decisions, Outcome, What I'd do next |
-
-To find them all again: `git grep -n -E "\[(TODO|Add |ISSUER)" -- src` (or search the project for `[TODO`, `[Add` and `[ISSUER]`).
+To find placeholders again: `git grep -n -E "\[(TODO|Add |ISSUER)" -- src` (or search the project for `[TODO`, `[Add` and `[ISSUER]`).

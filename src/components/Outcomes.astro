@@ -19,9 +19,9 @@ import { metrics, outcomes } from '../data/site';
           <li class="tile" data-reveal="up">
             <span class="rule" aria-hidden="true" data-reveal="rule" />
             <p class="num">
-              <span class="visually-hidden">{`${m.value}${m.suffix}`}</span>
+              <span class="visually-hidden">{`${m.value.toLocaleString('en-IN')}${m.suffix}`}</span>
               <span aria-hidden="true">
-                <span data-count={m.value}>{m.value}</span>
+                <span data-count={m.value}>{m.value.toLocaleString('en-IN')}</span>
                 {m.suffix && <span class="suffix">{m.suffix}</span>}
               </span>
             </p>

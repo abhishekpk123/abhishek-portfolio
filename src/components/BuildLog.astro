@@ -1,12 +1,13 @@
 ---
 import Arrow from './Arrow.astro';
 import { work } from '../data/site';
+import { projects } from '../data/projects';
 const b = work.buildLog;
 ---
 
 <div class="panel" data-reveal="up">
   <div class="text">
-    <p class="head"><span class="title">{b.title}</span><span class="count">{b.count}</span></p>
+    <p class="head"><span class="title">{b.title}</span><span class="count">/{projects.length}</span></p>
     <p class="body">{b.body}</p>
   </div>
   <a class="btn btn-primary btn-sm" href="/work/" data-magnetic>
